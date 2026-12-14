@@ -3,8 +3,11 @@
 namespace App\Services;
 
 use App\Enums\PaymentStatusEnum;
+use App\Models\Subscriber;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class EsewaService
 {
@@ -20,6 +23,40 @@ class EsewaService
         $this->payment_url = config('esewa.payment_url');
         $this->verify_url = config('esewa.verify_url');
     }
+
+    /**
+     * Asks eSewa about a payment. Null means eSewa could not be reached, which
+     * says nothing about whether the student paid.
+     *
+     * The amount is the one we charged, not the one in the redirect: eSewa
+     * formats that with a thousands separator ("1,000.0"), which its own
+     * status API does not match.
+     */
+    public function checkStatus(Subscriber $subscriber): ?array
+    {
+        try {
+            $response = Http::timeout(15)->get(config('esewa.status_check_url'), [
+                'product_code' => $this->merchant_code,
+                'total_amount' => (int) $subscriber->paid,
+                'transaction_uuid' => $subscriber->transaction_id,
+            ]);
+
+            if (!$response->successful()) {
+                Log::error('eSewa status check non-2xx', [
+                    'transaction_id' => $subscriber->transaction_id,
+                    'status' => $response->status(),
+                    'body' => $response->body(),
+                ]);
+                return null;
+            }
+
+            return $response->json();
+        } catch (\Throwable $e) {
+            Log::error('eSewa status check failed', ['transaction_id' => $subscriber->transaction_id, 'error' => $e->getMessage()]);
+            return null;
+        }
+    }
+
     public function initiateTransaction(array $data)
     {
         $transactionID = \App\Models\Subscriber::newTransactionId();

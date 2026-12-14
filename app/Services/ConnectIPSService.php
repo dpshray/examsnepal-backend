@@ -6,6 +6,7 @@ use App\Enums\PaymentStatusEnum;
 use App\Models\Subscriber;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Response;
 
@@ -45,7 +46,7 @@ class ConnectIPSService
         $REF_ID = uniqid('REF-');
         $price = $data['price'];
         $paid = $data['paid'];
-        $paid_in_paisa = $paid * 100;
+        $paid_in_paisa = (int) round($paid * 100);
         $REMARKS = uniqid('RMKS-');
         $PARTICULAR = uniqid('PART-');
         $currency = 'NPR';
@@ -160,88 +161,79 @@ class ConnectIPSService
             throw new \Exception("invalid transaction ID");
         }
 
-        // Already settled: never let a re-check downgrade a completed or failed payment.
-        if (! in_array($transaction->payment_status, [PaymentStatusEnum::PAYMENT_INIT->value, PaymentStatusEnum::PAYMENT_PENDING->value], true)) {
+        if ($transaction->payment_status === PaymentStatusEnum::PAYMENT_SUCCESS->value) {
             return (object) [
-                'status' => $transaction->payment_status === PaymentStatusEnum::PAYMENT_SUCCESS->value ? 'SUCCESS' : 'FAILED',
+                'status' => 'SUCCESS',
                 'statusDesc' => 'Transaction already processed',
                 'referenceId' => $transaction_id,
             ];
         }
-        $metadata = $transaction->data;
-        
-        $pfxPath = $this->pfxPath; #LIVE
 
-        if (!file_exists($pfxPath)) {
-            throw new \Exception("PFX file not found at: $pfxPath");
+        $result = $this->validatePayment($transaction);
+
+        if (($result['status'] ?? null) === 'SUCCESS') {
+            $transaction->activate();
+
+            return (object) $result;
         }
 
-        $pfxPassword = $this->key_file_password;
-        $privateKey = openssl_pkey_get_private(file_get_contents($pfxPath), $pfxPassword);
+        // Anything else stays open: a failed validation call is not a failed payment,
+        // and this page or subscriptions:reconcile-payments can check again.
+        // Conditional, so it can't undo an activation that happened meanwhile.
+        Subscriber::whereKey($transaction->id)
+            ->where('payment_status', '!=', PaymentStatusEnum::PAYMENT_SUCCESS->value)
+            ->update(['payment_status' => $result === null
+                ? PaymentStatusEnum::PAYMENT_PENDING->value
+                : PaymentStatusEnum::PAYMENT_ERROR->value]);
 
-        $merchantId = $this->merchant_id;
-        $appId      = $this->app_id;
-        $txnAmt     = $transaction->paid_in_paisa;
-        $REF_ID = $transaction_id;
-        $username   = $appId;  // Basic Auth username
-        $password   = $this->basic_auth_password; // Basic Auth password
+        return (object) ($result ?? [
+            'status' => 'PENDING',
+            'statusDesc' => 'Could not reach ConnectIPS to confirm the payment',
+            'referenceId' => $transaction_id,
+        ]);
+    }
 
-        // === Build message string ===
-        $message = "MERCHANTID={$merchantId},APPID={$appId},REFERENCEID={$REF_ID},TXNAMT={$txnAmt}";
+    /**
+     * Asks ConnectIPS about a payment. Null means no usable answer, which says
+     * nothing about whether the student paid.
+     */
+    public function validatePayment(Subscriber $transaction): ?array
+    {
+        if (!file_exists($this->pfxPath)) {
+            throw new \Exception("PFX file not found at: {$this->pfxPath}");
+        }
+        $privateKey = openssl_pkey_get_private(file_get_contents($this->pfxPath), $this->key_file_password);
 
-        // === Sign the message with SHA256/RSA ===
+        $message = "MERCHANTID={$this->merchant_id},APPID={$this->app_id},REFERENCEID={$transaction->transaction_id},TXNAMT={$transaction->paid_in_paisa}";
         $signature = '';
         openssl_sign($message, $signature, $privateKey, OPENSSL_ALGO_SHA256);
-        $token = base64_encode($signature);
 
-        // === Prepare JSON body ===
-        $body = json_encode([
-            "merchantId"  => $merchantId,
-            "appId"       => $appId,
-            "referenceId" => $transaction_id,
-            "txnAmt"      => $txnAmt,
-            "token"       => $token
-        ]);
-
-        // === Setup Basic Auth ===
-        $authHeader = "Authorization: Basic " . base64_encode("{$username}:{$password}");
-
-        // === Send POST request ===
-        $validation_url = $this->validation_url;
-        $ch = curl_init($validation_url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            "Content-Type: application/json",
-            $authHeader
-        ]);
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
-
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        // === Handle Response ===
-        $transaction->update(['payment_status' => PaymentStatusEnum::PAYMENT_PENDING->value]);
-        Log::info($response);
-        $result = json_decode($response, true);
-        if ($httpCode == 200) {
-            if (isset($result['status']) && $result['status'] === 'SUCCESS') {
-                // Log::info($transaction);
-                Log::channel('payment')->debug("transaction info", [$transaction]);
-
-                $transaction->update(['status' => 1, 'payment_status' => PaymentStatusEnum::PAYMENT_SUCCESS->value]);
-                return json_decode($response);
-            } else {
-                Log::channel('payment')->debug("transaction error", [$result]);
-                $transaction->update(['payment_status' => PaymentStatusEnum::PAYMENT_ERROR->value]);
-                return json_decode($response);
-                // echo "Payment failed: " . ($result['statusDesc'] ?? 'Unknown error') . "\n";
-            }
-        } else {
-            $transaction->update(['payment_status' => PaymentStatusEnum::PAYMENT_ERROR->value]);
-            Log::channel('payment')->debug("Validation API error: {$httpCode}", [$result]);
-            return "Validation API error: {$httpCode}\n";
+        try {
+            $response = Http::timeout(20)
+                ->withBasicAuth($this->app_id, $this->basic_auth_password)
+                ->post($this->validation_url, [
+                    'merchantId' => $this->merchant_id,
+                    'appId' => $this->app_id,
+                    'referenceId' => $transaction->transaction_id,
+                    'txnAmt' => $transaction->paid_in_paisa,
+                    'token' => base64_encode($signature),
+                ]);
+        } catch (\Throwable $e) {
+            Log::channel('payment')->error('ConnectIPS validation failed', ['transaction_id' => $transaction->transaction_id, 'error' => $e->getMessage()]);
+            return null;
         }
+
+        $result = $response->json();
+        if ($response->status() !== 200 || !is_array($result)) {
+            Log::channel('payment')->error('ConnectIPS validation error', [
+                'transaction_id' => $transaction->transaction_id,
+                'http_status' => $response->status(),
+                'body' => $response->body(),
+            ]);
+            return null;
+        }
+        Log::channel('payment')->info('ConnectIPS validation', ['transaction_id' => $transaction->transaction_id, 'result' => $result]);
+
+        return $result;
     }
 }

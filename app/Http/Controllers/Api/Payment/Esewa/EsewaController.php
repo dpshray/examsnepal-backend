@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Api\Payment\Esewa;
 use App\Enums\PaymentStatusEnum;
 use App\Http\Controllers\Controller;
 use App\Models\PromoCode;
+use App\Models\Subscriber;
 use App\Models\SubscriptionType;
 use App\Services\EsewaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Response;
 
@@ -112,9 +112,7 @@ class EsewaController extends Controller
             return $this->redirectToApp('failure', ['reason' => 'malformed_response']);
         }
 
-        $subscriber = DB::table('subscribers')
-            ->where('transaction_id', $decoded['transaction_uuid'])
-            ->first();
+        $subscriber = Subscriber::firstWhere('transaction_id', $decoded['transaction_uuid']);
 
         if (!$subscriber) {
             Log::warning('eSewa success callback for unknown transaction', $decoded);
@@ -134,24 +132,27 @@ class EsewaController extends Controller
         }
 
         // 2. Confirm server-to-server via eSewa's status API (don't trust the browser redirect alone)
-        $status = $this->checkStatus(
-            $decoded['product_code'],
-            $decoded['transaction_uuid'],
-            $decoded['total_amount']
-        );
+        $status = app(EsewaService::class)->checkStatus($subscriber);
+        $state = $status['status'] ?? null;
 
-        if (!$status || $status['status'] !== 'COMPLETE') {
-            $this->markSubscriber($subscriber->id, PaymentStatusEnum::PAYMENT_FAILED->value, $decoded);
+        if ($state !== 'COMPLETE') {
+            // No answer or still processing: the student may well have paid, so leave
+            // it open for subscriptions:reconcile-payments instead of failing it.
+            $undecided = in_array($state, [null, 'PENDING', 'AMBIGUOUS'], true);
+            Log::warning('eSewa payment not confirmed', ['transaction_id' => $subscriber->transaction_id, 'status' => $status]);
+            $this->markSubscriber(
+                $subscriber->id,
+                $undecided ? PaymentStatusEnum::PAYMENT_PENDING->value : PaymentStatusEnum::PAYMENT_FAILED->value,
+                $decoded
+            );
             return $this->redirectToApp('failure', [
-                'reason' => 'not_complete',
+                'reason' => $undecided ? 'pending' : 'not_complete',
                 'transaction_uuid' => $decoded['transaction_uuid'],
             ]);
         }
 
         // 3. All good — activate subscription
-        $this->markSubscriber($subscriber->id, PaymentStatusEnum::PAYMENT_SUCCESS->value, array_merge($decoded, [
-            'ref_id' => $status['ref_id'] ?? null,
-        ]), activate: true);
+        $subscriber->activate(array_merge($decoded, ['ref_id' => $status['ref_id'] ?? null]));
 
         return $this->redirectToApp('success', [
             'transaction_uuid' => $decoded['transaction_uuid'],
@@ -183,24 +184,16 @@ class EsewaController extends Controller
 
     /**
      * The callback URLs are public, so a settled subscription must never be
-     * failed (cancelled) from here: only a payment still in progress can change
-     * state. A success verified with eSewa may also replace an earlier failure.
+     * failed (cancelled) from here: only a payment still in progress can change state.
      */
-    private function markSubscriber(int $id, string $paymentStatus, array $extra = [], bool $activate = false): void
+    private function markSubscriber(int $id, string $paymentStatus, array $extra = []): void
     {
-        $changeable = [PaymentStatusEnum::PAYMENT_INIT->value, PaymentStatusEnum::PAYMENT_PENDING->value];
-        if ($activate) {
-            $changeable[] = PaymentStatusEnum::PAYMENT_FAILED->value;
-            $changeable[] = PaymentStatusEnum::PAYMENT_ERROR->value;
-        }
-
         DB::table('subscribers')->where('id', $id)
-            ->whereIn('payment_status', $changeable)
-            ->update(array_filter([
-            'payment_status' => $paymentStatus,
-            'status' => $activate ? 1 : 0,
-            'data' => json_encode($extra),
-        ]));
+            ->whereIn('payment_status', [PaymentStatusEnum::PAYMENT_INIT->value, PaymentStatusEnum::PAYMENT_PENDING->value])
+            ->update([
+                'payment_status' => $paymentStatus,
+                'data' => json_encode($extra),
+            ]);
     }
 
     private function verifySignature(array $decoded): bool
@@ -228,30 +221,6 @@ class EsewaController extends Controller
         ));
 
         return hash_equals($expected, $decoded['signature']);
-    }
-
-    private function checkStatus(string $productCode, string $transactionUuid, $totalAmount): ?array
-    {
-        try {
-            $response = Http::get(config('esewa.status_check_url'), [
-                'product_code' => $productCode,
-                'total_amount' => $totalAmount,
-                'transaction_uuid' => $transactionUuid,
-            ]);
-
-            if (!$response->successful()) {
-                Log::error('eSewa status check non-2xx', [
-                    'status' => $response->status(),
-                    'body' => $response->body(),
-                ]);
-                return null;
-            }
-
-            return $response->json();
-        } catch (\Throwable $e) {
-            Log::error('eSewa status check failed', ['error' => $e->getMessage()]);
-            return null;
-        }
     }
 
     /**

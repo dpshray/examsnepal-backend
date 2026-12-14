@@ -17,7 +17,6 @@ use App\Models\Subscriber;
 use App\Models\SubscriptionType;
 use App\Services\FCMService;
 use App\Traits\PaginatorTrait;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -118,51 +117,25 @@ class AdminController extends Controller
         // Fetch subscription type
         $type = SubscriptionType::findOrFail($validated['subscription_type_id']);
 
-        // Calculate end date based on duration_days
-        $startDate = now();
-        $newEndDate = $startDate->copy()->addMonths($type->duration);
+        $subscriber = DB::transaction(function () use ($type, $studentId, $validated) {
+            $student = StudentProfile::lockForUpdate()->findOrFail($studentId);
 
-        $price = $type->price;
-        $paid = $type->price;
-        $existing = Subscriber::where('student_profile_id', $studentId)->where('status', 1)->orderBy('id', 'desc')->first();
-        if (!$existing) {
-            $subscriber = Subscriber::Create(
-                [
-                    'student_profile_id' => $studentId,
-                    'subscription_type_id' => $validated['subscription_type_id'],
-                    'price' => $price,
-                    'paid' => $paid,
-                    'paid_in_paisa' => $paid * 100 ?? 0.00,
-                    'start_date' => $startDate,
-                    'end_date' => $newEndDate,
-                    'transaction_id' => Subscriber::newTransactionId(),
-                    'payment_status' => 'PAYMENT_SUCCESS', // manual add by admin
-                    'status' => 1,
-                    'remark' => $request->remark,
-                    'data' => json_encode(['remark' => $request->remark]),
-                    'subscribed_at' => now(),
-                ]
-            );
-        } else {
-            $currentEndDate = Carbon::parse($existing->end_date);
-            $extendedEndDate = $currentEndDate->copy()->addMonths($type->duration);
-            $existing->create([
-                'student_profile_id' => $studentId,
-                'subscription_type_id' => $validated['subscription_type_id'],
-                'price' => $price,
-                'paid' => $paid,
-                'paid_in_paisa' => $paid * 100 ?? 0.00,
-                'start_date' => $startDate,
-                'end_date' => $extendedEndDate,
+            return Subscriber::create([
+                'student_profile_id' => $student->id,
+                'subscription_type_id' => $type->id,
+                'price' => $type->price,
+                'paid' => $type->price,
+                'paid_in_paisa' => (int) round($type->price * 100),
+                'start_date' => today(),
+                'end_date' => Subscriber::endDateAfter(Subscriber::activeFor($student->id), (int) $type->duration),
                 'transaction_id' => Subscriber::newTransactionId(),
                 'payment_status' => 'PAYMENT_SUCCESS', // manual add by admin
                 'status' => 1,
-                'remark' => $request->remark,
-                'data' => json_encode(['remark' => $request->remark]),
+                'remark' => $validated['remark'],
+                'data' => json_encode(['remark' => $validated['remark']]),
                 'subscribed_at' => now(),
             ]);
-            $subscriber = $existing->fresh(); // reload updated record
-        }
+        });
 
         return response()->json([
             'message' => 'Subscription added updated successfully.',

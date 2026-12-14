@@ -12,6 +12,9 @@ Artisan::command('inspire', function () {
 // every 4h so a visitor request never pays for the ~10s recompute.
 Schedule::command('stats:refresh-public')->everyFourHours()->withoutOverlapping();
 
+// Payments whose browser callback never arrived (tab closed, logged out, gateway timeout).
+Schedule::command('subscriptions:reconcile-payments')->everyTenMinutes()->withoutOverlapping(15);
+
 // Push content edits to the Vercel frontend, whose public pages are cached for days (App\Services\FrontendCache).
 Schedule::command('frontend:flush-cache')->everyMinute()->withoutOverlapping();
 
