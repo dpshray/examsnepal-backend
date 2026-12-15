@@ -54,7 +54,7 @@ class AdminNotificationController extends Controller
     public function index(Request $request)
     {
         $search = $request->search;
-        $pagination = StudentNotification::with(['exam:id,exam_name,exam_type_id,status'])->when($search, fn($q) => $q->where('title', 'like', '%' . $search . '%')
+        $pagination = StudentNotification::with(['exam:id,exam_name,exam_type_id,status', 'exams'])->when($search, fn($q) => $q->where('title', 'like', '%' . $search . '%')
             ->orWhere('body', 'like', '%' . $search . '%'))->orderBy('id', 'DESC')->paginate();
         $data = $this->makePaginationResponse($pagination, fn($item) => AdminNotificationListResource::collection($item))->data;
         return Response::apiSuccess('list of notifications send by admin', $data);
@@ -124,37 +124,76 @@ class AdminNotificationController extends Controller
      *     )
      * )
      */
+
     public function sendBulkPushNotification(Request $request)
     {
         $form_data = $request->validate([
-            'title' => 'required|max:255',
-            'body' => 'required',
-            'exam_type_id' => 'required|exists:exam_types,id',
-            'send_and_store' => 'sometimes|nullable|boolean'
+            'title' => 'required|string|max:255',
+            'body' => 'required|string',
+            'send_to_all' => 'required|boolean',
+            'exam_type_id' => 'required_if:send_to_all,false|array',
+            'exam_type_id.*' => 'required_if:send_to_all,false|integer|exists:exam_types,id',
+            'send_and_store' => 'sometimes|nullable|boolean',
         ]);
-        // return $form_data;
-        $is_exam_not_active = ExamType::active()->where('id', $form_data['exam_type_id'])->doesntExist();
-        if ($is_exam_not_active) {
-            return Response::apiSuccess("This exam type is not active at the moment.");
-        }
-        $send_and_store = (array_key_exists('send_and_store', $form_data) && filter_var($form_data['send_and_store'], FILTER_VALIDATE_BOOLEAN) == true) ? true : false;
 
-        // Get valid FCM tokens
-        // $students = DB::table('student_profiles')->where('email','like', 'rabin@fivermail.com')->get();
-        $students = DB::table('student_profiles')
-            ->where('exam_type_id', $form_data['exam_type_id'])
+        $sendToAll = filter_var($form_data['send_to_all'], FILTER_VALIDATE_BOOLEAN);
+        $sendAndStore = filter_var($form_data['send_and_store'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+        // Check active exam types when sending to selected exam types
+        if (!$sendToAll) {
+            $activeExamTypes = ExamType::active()
+                ->whereIn('id', $form_data['exam_type_id'])
+                ->pluck('id')
+                ->toArray();
+
+            if (count($activeExamTypes) !== count(array_unique($form_data['exam_type_id']))) {
+                return Response::apiSuccess(
+                    "One or more selected exam types are not active at the moment."
+                );
+            }
+        }
+
+        // Get eligible students
+        $studentsQuery = DB::table('student_profiles')
             ->whereNotNull('email_verified_at')
             ->whereNotNull('fcm_token')
-            ->distinct()
-            // ->pluck('fcm_token')
-            ->get();
-        $FCMObject = (new FCMService(
+            ->where('fcm_token', '!=', '');
+
+        // Filter by exam type if not sending to everyone
+        if (!$sendToAll) {
+            $studentsQuery->whereIn('exam_type_id', $form_data['exam_type_id']);
+        }
+
+        $students = $studentsQuery->distinct()->get();
+
+        if ($students->isEmpty()) {
+            return Response::apiSuccess('No eligible students found.');
+        }
+
+        // Send notifications
+        $FCMObject = new FCMService(
             $form_data['title'],
             $form_data['body'],
             NotificationTypeEnum::BULK_NOTIFICATION->value,
             $students->pluck('id')->toArray()
-        ));
-        ['successes' => $successCount, 'failures' => $failureCount] = $FCMObject->notify($students->pluck('fcm_token')->toArray(), $send_and_store);
-        return Response::apiSuccess('Notification send with ' . $successCount . ' success and ' . $failureCount . ' failure');
+        );
+
+        $examIds = $sendToAll
+            ? ExamType::active()->pluck('id')->toArray()
+            : $form_data['exam_type_id'];
+
+        [
+            'successes' => $successCount,
+            'failures' => $failureCount
+        ] = $FCMObject->adminnotify(
+            $examIds,
+            $students->pluck('fcm_token')->unique()->values()->toArray(),
+            $sendAndStore
+        );
+
+        return Response::apiSuccess(
+            'Notification sent with ' . $successCount .
+                ' successes and ' . $failureCount . ' failures.'
+        );
     }
 }

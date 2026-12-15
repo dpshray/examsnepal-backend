@@ -21,7 +21,17 @@ class StudentNotification extends Model
         return $this->hasMany(StudentNotificationRead::class);
     }
 
-    function exam() {
+    function exam()
+    {
         return $this->belongsTo(Exam::class);
+    }
+    public function exams()
+    {
+        return $this->belongsToMany(
+            ExamType::class,
+            'student_notification_exams',
+            'notification_id',
+            'exam_id'
+        );
     }
 }
