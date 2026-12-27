@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('corporate')->group(function () {
     Route::post('login', [CorporateAuthController::class, 'login'])->middleware('throttle:auth');
-    Route::post('register', [CorporateAuthController::class, 'register'])->middleware('throttle:auth');
+    Route::post('register', [CorporateAuthController::class, 'register'])->middleware('throttle:corporate-register');
     Route::post('logout', [CorporateAuthController::class, 'logout'])->middleware('auth:users');
     Route::controller(CorporateAuthController::class)->group(function () {
         Route::post('forgot-password', 'forgotPassword')->middleware('throttle:auth');

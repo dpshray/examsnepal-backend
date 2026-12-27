@@ -25,6 +25,7 @@ Route::bind('institute', function (string $slug) {
         })
         ->whereHas('role', fn ($q) => $q->where('name', 'corporate'))
         ->where('is_disabled', false)
+        ->where('is_approved', true)
         ->firstOrFail();
 });
 

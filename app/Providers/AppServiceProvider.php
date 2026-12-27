@@ -51,6 +51,11 @@ class AppServiceProvider extends ServiceProvider
             $request->ip(), $request->path(), strtolower((string) ($request->input('email') ?? $request->input('username') ?? '')),
         ])));
         RateLimiter::for('otp', fn (Request $request) => Limit::perMinute(10)->by($request->ip() . '|' . $request->path()));
+        // Strict per-IP rate limit on corporate registration (cannot be bypassed by rotating emails).
+        RateLimiter::for('corporate-register', fn (Request $request) => [
+            Limit::perMinute(2)->by($request->ip()),
+            Limit::perHour(5)->by($request->ip()),
+        ]);
     }
 
     public function register()

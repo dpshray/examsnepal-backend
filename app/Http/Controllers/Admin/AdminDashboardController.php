@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\RoleEnum;
 use App\Http\Controllers\Controller;
 use App\Models\Doubt;
 use App\Models\Exam;
@@ -12,6 +13,7 @@ use App\Models\NoticeReport;
 use App\Models\StudentExam;
 use App\Models\StudentProfile;
 use App\Models\TeacherPayout;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Response;
 
@@ -95,6 +97,7 @@ class AdminDashboardController extends Controller
             'queues' => [
                 'open_doubts' => $this->listedDoubts()->where('status', self::DOUBT_OPEN)->count(),
                 'forum_reports' => ForumQuestionAnswerReport::count(),
+                'pending_institutes' => User::whereHas('role', fn ($q) => $q->where('name', RoleEnum::CORPORATE->value))->where('is_approved', false)->count(),
                 'pending_notices' => Notice::where('status', 'pending')->count(),
                 'notice_reports' => NoticeReport::where('is_resolved', false)->count(),
                 'pending_payouts' => (clone $pendingPayouts)->count(),

@@ -126,6 +126,8 @@ class User extends Authenticatable implements JWTSubject
             'role_id' => 'integer',
             'is_disabled' => 'boolean',
             'disabled_at' => 'datetime',
+            'is_approved' => 'boolean',
+            'approved_at' => 'datetime',
             'added_by' => 'integer',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',

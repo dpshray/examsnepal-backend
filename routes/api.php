@@ -237,7 +237,10 @@ Route::middleware(['auth:users', 'role:admin'])->group(function () {
 
     Route::get('/teachers', [TeacherController::class, 'index']);
     Route::get('/admin/institutes', [AdminInstituteController::class, 'index']);
+    Route::post('/admin/institutes/bulk-delete', [AdminInstituteController::class, 'bulkDestroy']);
+    Route::post('/admin/institutes/{user}/approve', [AdminInstituteController::class, 'approve']);
     Route::post('/admin/institutes/{user}/toggle-status', [AdminInstituteController::class, 'toggleStatus']);
+    Route::delete('/admin/institutes/{user}', [AdminInstituteController::class, 'destroy']);
     Route::get('/all-question-banks', [BankQuestionController::class, 'index']);
     Route::post('/question-bank', [BankQuestionController::class, 'store']);
     Route::get('/question-bank/{id}', [BankQuestionController::class, 'show']);

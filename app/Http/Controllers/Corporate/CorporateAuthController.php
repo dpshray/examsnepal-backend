@@ -87,6 +87,8 @@ class CorporateAuthController extends Controller
             return Response::apiError('Please login in as corporate', 500);
         } elseif ($user->is_disabled) {
             return Response::apiError('Your account has been disabled. Please contact ExamsNepal support.', null, 403);
+        } elseif (! $user->is_approved) {
+            return Response::apiError('Your account is pending admin approval. Please wait until an administrator approves your account.', null, 403);
         }
 
         if (! $token = Auth::guard('users')->attempt($validated)) {
@@ -166,19 +168,23 @@ class CorporateAuthController extends Controller
     public function register(CorporateResisterRequest $request)
     {
         $data = $request->validated();
-        $data['role_id'] = RoleEnum::CORPORATE->value;
-        $user = User::create([
+        $user = new User([
             'username' => $data['username'],
             'slug' => User::generateUniqueSlug($data['username']),
             'fullname' => $data['fullname'],
             'email' => $data['email'],
+            'phone' => $data['phone'],
             'password' => Hash::make($data['password']),
             'role_id' => 5,
             'created_date' => now()->toDateTimeString(),
         ]);
-        // $user->loadMissing('role');
-        // event(new Registered($user));
-        return Response::apiSuccess('you have registered successfully');
+        // New corporate/institute accounts require admin approval before logging in or appearing publicly.
+        $user->forceFill([
+            'is_approved' => false,
+            'approved_at' => null,
+        ])->save();
+
+        return Response::apiSuccess('Registration submitted! Your account is pending admin approval. You will be able to log in once approved.');
     }
     /**
      * @OA\Post(
