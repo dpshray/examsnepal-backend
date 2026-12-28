@@ -17,50 +17,11 @@ class NoticeEnricher
     ) {}
 
     /**
-     * Fill a notice's AI fields. Returns false (notice left pending with
-     * enrichment_error) when no valid extraction could be obtained.
-     *
-     * Transient API failures (rate limit, 5xx, connection) are rethrown so
-     * the queued job retries with backoff.
+     * Disabled: Notices feature has been retired.
      */
     public function enrich(Notice $notice, bool $force = false): bool
     {
-        if ($notice->enriched_at && ! $force) {
-            return true;
-        }
-
-        $document = $this->extractor->extract($notice);
-        if ($document->text === '' && ! $document->isScanned()) {
-            // Nothing beyond the title - still worth a pass on the title alone.
-            $document = new NoticeDocument('', [], $document->warnings);
-        }
-
-        // Same content (e.g. a PDF re-posted under a new URL) is never sent
-        // to the API twice.
-        $cacheKey = 'notices:ai:'.hash('sha256', $notice->title_original.'|'.$document->fingerprint());
-        $result = Cache::get($cacheKey);
-
-        if (! $result) {
-            $result = $this->run($notice, $document);
-            if ($result['valid']) {
-                Cache::put($cacheKey, $result, now()->addDays(60));
-            }
-        }
-
-        if (! $result['valid']) {
-            $notice->forceFill([
-                'enrichment_error' => Str::limit(implode('; ', $result['errors']), 480),
-                'ai_model' => $result['model'],
-                'ai_input_tokens' => $result['input_tokens'],
-                'ai_output_tokens' => $result['output_tokens'],
-            ])->save();
-
-            return false;
-        }
-
-        $this->apply($notice, $result);
-
-        return true;
+        return false;
     }
 
     private function run(Notice $notice, NoticeDocument $document): array
@@ -131,16 +92,11 @@ class NoticeEnricher
     }
 
     /**
-     * One extraction with a given model, nothing saved - used by
-     * `notices:ai-compare` to evaluate models on real notices.
+     * Disabled: Notices feature has been retired.
      */
     public function trial(Notice $notice, NoticeDocument $document, string $model): array
     {
-        $start = microtime(true);
-        $result = $this->attempt($model, $notice, $document);
-        $result['seconds'] = round(microtime(true) - $start, 1);
-
-        return $result;
+        throw new \RuntimeException('The Notices feature has been retired.');
     }
 
     /**

@@ -24,7 +24,7 @@ class FacebookNoticePoster
 
     public static function configured(): bool
     {
-        return (bool) config('notices.facebook.page_id') && (bool) config('notices.facebook.page_token');
+        return false;
     }
 
     public function noticeUrl(Notice $notice): string
@@ -64,53 +64,11 @@ class FacebookNoticePoster
     }
 
     /**
-     * Upload the stored image with $caption. Records the outcome on the notice
-     * either way and never throws - the website publish must not fail because
-     * of Facebook. Returns true on success.
+     * Disabled: Notices feature has been retired.
      */
     public function post(Notice $notice, string $caption): bool
     {
-        try {
-            if (! self::configured()) {
-                throw new RuntimeException('Facebook Page is not configured (NOTICES_FACEBOOK_PAGE_ID / NOTICES_FACEBOOK_PAGE_TOKEN).');
-            }
-            if ($notice->facebook_post_id) {
-                throw new RuntimeException('This notice is already on Facebook.');
-            }
-            if (! $this->hasStoredImage($notice)) {
-                throw new RuntimeException('No image to post - publish again from the admin panel to render one.');
-            }
-
-            $response = Http::timeout(60)
-                ->attach('source', Storage::disk('local')->get($this->imagePath($notice)), "notice-{$notice->id}.png")
-                ->post(sprintf(
-                    'https://graph.facebook.com/%s/%s/photos',
-                    config('notices.facebook.graph_version'),
-                    config('notices.facebook.page_id'),
-                ), [
-                    'message' => $caption,
-                    'access_token' => config('notices.facebook.page_token'),
-                ]);
-
-            if ($response->failed() || ! $response->json('id')) {
-                throw new RuntimeException('Facebook: '.($response->json('error.message') ?? "HTTP {$response->status()}"));
-            }
-
-            $notice->forceFill([
-                'facebook_post_id' => $response->json('post_id') ?? $response->json('id'),
-                'facebook_posted_at' => now(),
-                'facebook_error' => null,
-            ])->save();
-
-            return true;
-        } catch (Throwable $e) {
-            if (! $e instanceof RuntimeException) {
-                report($e); // network/unexpected - the expected cases above are just shown to the admin
-            }
-            $notice->forceFill(['facebook_error' => mb_substr($e->getMessage(), 0, 500)])->save();
-
-            return false;
-        }
+        return false;
     }
 
     public static function postUrl(?string $postId): ?string

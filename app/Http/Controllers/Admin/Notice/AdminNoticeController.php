@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin\Notice;
 
 use App\Http\Controllers\Controller;
-use App\Jobs\EnrichNoticeJob;
 use App\Models\Notice;
 use App\Services\Notices\Enrichment\NoticeTagVocabulary;
 use App\Services\Notices\FacebookNoticePoster;
@@ -129,43 +128,16 @@ class AdminNoticeController extends Controller
         return Response::apiSuccess('Notice deleted');
     }
 
-    /**
-     * POST admin/notices/{id}/approve - publish on the website and, when the
-     * admin panel sends a rendered image with post_to_facebook=1, post it to
-     * the Facebook Page too. A Facebook failure never undoes the website publish;
-     * it's reported in `facebook` and can be retried via postToFacebook().
-     */
+    /** Disabled: Notices feature has been retired. */
     public function approve(Request $request, Notice $notice)
     {
-        $data = $this->validatedFacebook($request);
-
-        $this->publisher->publish($notice);
-
-        $message = 'Notice published';
-        if ($request->boolean('post_to_facebook')) {
-            $message .= $this->postToPage($notice, $data)
-                ? ' on the website and Facebook'
-                : ' on the website - Facebook post failed: '.$notice->facebook_error;
-        }
-
-        return Response::apiSuccess($message, $notice->fresh()->toArray() + ['facebook' => $this->facebookInfo($notice)]);
+        return Response::apiError('The Notices feature has been retired.', null, 410);
     }
 
-    /** POST admin/notices/{id}/facebook - post (or retry) a published notice. */
+    /** Disabled: Notices feature has been retired. */
     public function postToFacebook(Request $request, Notice $notice)
     {
-        $data = $this->validatedFacebook($request);
-
-        if ($notice->status !== 'published') {
-            return Response::apiError('Publish the notice on the website first.', null, 422);
-        }
-        if ($notice->facebook_post_id) {
-            return Response::apiError('This notice is already on Facebook.', ['facebook' => $this->facebookInfo($notice)], 409);
-        }
-
-        return $this->postToPage($notice, $data)
-            ? Response::apiSuccess('Posted to Facebook', $notice->fresh()->toArray() + ['facebook' => $this->facebookInfo($notice)])
-            : Response::apiError('Facebook post failed: '.$notice->facebook_error, ['facebook' => $this->facebookInfo($notice)], 502);
+        return Response::apiError('The Notices feature has been retired.', null, 410);
     }
 
     public function reject(Notice $notice)
@@ -184,15 +156,10 @@ class AdminNoticeController extends Controller
         return Response::apiSuccess($notice->is_featured ? 'Notice featured' : 'Notice unfeatured', $notice->fresh());
     }
 
-    /** Re-run AI extraction (e.g. after the PDF was replaced). */
+    /** Disabled: Notices feature has been retired. */
     public function reEnrich(Notice $notice)
     {
-        if (! \App\Services\Notices\Enrichment\NoticeAiClient::isEnabled() || ! \App\Services\Notices\Enrichment\NoticeAiClient::isConfigured()) {
-            return Response::apiError('No AI provider key is configured (OPENROUTER_API_KEY / ANTHROPIC_API_KEY).', null, 422);
-        }
-        EnrichNoticeJob::dispatch($notice->id, force: true)->onQueue(config('notices.queue'));
-
-        return Response::apiSuccess('Re-extraction queued');
+        return Response::apiError('The Notices feature has been retired.', null, 410);
     }
 
     private function postToPage(Notice $notice, array $data): bool

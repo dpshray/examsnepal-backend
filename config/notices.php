@@ -2,11 +2,15 @@
 
 return [
 
-    // Master switches (see docs/notices-plan.md rollout order).
-    'fetch_enabled' => env('NOTICES_FETCH_ENABLED', false),
-    'autopublish_enabled' => env('NOTICES_AUTOPUBLISH_ENABLED', false),
-    'notifications_enabled' => env('NOTICES_NOTIFICATIONS_ENABLED', false),
-    'social_enabled' => env('NOTICES_SOCIAL_ENABLED', false),
+    // Notices feature is retired. Master switches are hardcoded off so existing
+    // production .env flags cannot accidentally reactivate the pipeline.
+    // Note: the `ai` section below is still shared by Marketing Insights
+    // (App\Services\Marketing\Insights\InsightsService) and is intentionally preserved.
+    'enabled' => false,
+    'fetch_enabled' => false,
+    'autopublish_enabled' => false,
+    'notifications_enabled' => false,
+    'social_enabled' => false,
 
     'alert_email' => env('NOTICES_ALERT_EMAIL'),
 

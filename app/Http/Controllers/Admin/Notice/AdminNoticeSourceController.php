@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin\Notice;
 
 use App\Http\Controllers\Controller;
-use App\Jobs\FetchNoticeSourceJob;
 use App\Models\NoticeFetchLog;
 use App\Models\NoticeSource;
 use App\Services\Notices\NoticeFetcher;
@@ -60,37 +59,16 @@ class AdminNoticeSourceController extends Controller
         return Response::apiSuccess('Source deleted');
     }
 
-    /**
-     * POST admin/notice-sources/{id}/test-fetch - runs the adapter with the
-     * posted (unsaved) config, or the saved one, and returns parsed items
-     * without saving anything.
-     */
+    /** Disabled: Notices feature has been retired. */
     public function testFetch(Request $request, NoticeFetcher $fetcher, ?NoticeSource $noticeSource = null)
     {
-        $source = $noticeSource ?? new NoticeSource();
-        if ($request->hasAny(['list_url', 'fetch_type', 'selectors'])) {
-            $source = ($noticeSource ? $noticeSource->replicate() : new NoticeSource())->fill($this->validated($request, $noticeSource, partial: true));
-            $source->id = $noticeSource?->id ?? 0;
-        }
-
-        try {
-            $items = $fetcher->preview($source);
-        } catch (Throwable $e) {
-            return Response::apiError(class_basename($e).': '.$e->getMessage(), null, 422);
-        }
-
-        return Response::apiSuccess(count($items).' item(s) parsed', $items);
+        return Response::apiError('The Notices feature has been retired.', null, 410);
     }
 
-    /** POST admin/notice-sources/{id}/fetch-now - queue a real fetch. */
+    /** Disabled: Notices feature has been retired. */
     public function fetchNow(NoticeSource $noticeSource)
     {
-        if ($noticeSource->fetch_type === 'manual') {
-            return Response::apiError('Manual sources are not fetched.', null, 422);
-        }
-        FetchNoticeSourceJob::dispatch($noticeSource->id)->onQueue(config('notices.queue'));
-
-        return Response::apiSuccess('Fetch queued');
+        return Response::apiError('The Notices feature has been retired.', null, 410);
     }
 
     /** GET admin/notice-fetch-logs?source_id=&status= */

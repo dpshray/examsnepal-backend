@@ -2,13 +2,15 @@
 
 namespace App\Jobs;
 
-use App\Models\Notice;
-use App\Services\Notices\Enrichment\AiDailyLimitReachedException;
 use App\Services\Notices\Enrichment\NoticeEnricher;
 use App\Services\Notices\NoticePublisher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
+/**
+ * Retained as a no-op so existing queued/failed payloads can still be deserialized
+ * safely while the Notices feature is retired.
+ */
 class EnrichNoticeJob implements ShouldQueue
 {
     use Queueable;
@@ -43,27 +45,6 @@ class EnrichNoticeJob implements ShouldQueue
 
     public function handle(NoticeEnricher $enricher, NoticePublisher $publisher): void
     {
-        $notice = Notice::with('source')->find($this->noticeId);
-        if (! $notice) {
-            return;
-        }
-
-        // AI switched off after this job was queued: publish as fetched.
-        if (! \App\Services\Notices\Enrichment\NoticeAiClient::isEnabled()) {
-            $publisher->publishWithoutAi($notice);
-
-            return;
-        }
-
-        try {
-            $enricher->enrich($notice, $this->force);
-        } catch (AiDailyLimitReachedException) {
-            // Not a failure: put it back until the daily quota resets.
-            $this->release(max(60, (int) now('UTC')->diffInSeconds(now('UTC')->endOfDay()) + 120));
-
-            return;
-        }
-
-        $publisher->afterEnrichment($notice->fresh('source'));
+        // Notices feature is retired; do not enrich, publish, or re-release queued jobs.
     }
 }

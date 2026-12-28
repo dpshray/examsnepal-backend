@@ -2,12 +2,15 @@
 
 namespace App\Jobs;
 
-use App\Models\NoticeSource;
 use App\Services\Notices\NoticeFetcher;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
+/**
+ * Retained as a no-op so existing queued/failed payloads can still be deserialized
+ * safely while the Notices feature is retired.
+ */
 class FetchNoticeSourceJob implements ShouldQueue, ShouldBeUnique
 {
     use Queueable;
@@ -33,10 +36,6 @@ class FetchNoticeSourceJob implements ShouldQueue, ShouldBeUnique
 
     public function handle(NoticeFetcher $fetcher): void
     {
-        $source = NoticeSource::find($this->sourceId);
-
-        if ($source && $source->is_active && $source->fetch_type !== 'manual') {
-            $fetcher->run($source);
-        }
+        // Notices feature is retired; do not fetch external sources or queue follow-up jobs.
     }
 }
