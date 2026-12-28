@@ -1486,191 +1486,6 @@
                 ]
             }
         },
-        "/admin/exam-tags": {
-            "get": {
-                "tags": [
-                    "Admin Exam Tags"
-                ],
-                "summary": "Get exam tags list",
-                "operationId": "9e40fe9f4bfc9250f37ab311e6dca7da",
-                "parameters": [
-                    {
-                        "name": "search",
-                        "in": "query",
-                        "description": "Search by exam name",
-                        "required": false,
-                        "schema": {
-                            "type": "string",
-                            "example": "IELTS"
-                        }
-                    },
-                    {
-                        "name": "per_page",
-                        "in": "query",
-                        "description": "Number of records per page",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "example": 10
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Exam tags list"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            },
-            "post": {
-                "tags": [
-                    "Admin Exam Tags"
-                ],
-                "summary": "Create exam tag",
-                "operationId": "854eeea5a5aa2507f065b6997e2ac4d0",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "required": [
-                                    "name"
-                                ],
-                                "properties": {
-                                    "name": {
-                                        "type": "string",
-                                        "example": "IELTS"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Tag created successfully"
-                    },
-                    "422": {
-                        "description": "Validation error"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/admin/exam-tags/{tag}": {
-            "get": {
-                "tags": [
-                    "Admin Exam Tags"
-                ],
-                "summary": "Get exam tag details",
-                "operationId": "624262422847e59e9ccd46d6991858a4",
-                "parameters": [
-                    {
-                        "name": "tag",
-                        "in": "path",
-                        "description": "Exam Tag ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Exam tag details"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            },
-            "put": {
-                "tags": [
-                    "Admin Exam Tags"
-                ],
-                "summary": "Update exam tag",
-                "operationId": "615f5f8c7d2b4c838cc0a01c4cdde7ab",
-                "parameters": [
-                    {
-                        "name": "tag",
-                        "in": "path",
-                        "description": "Exam Tag ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "required": [
-                                    "name"
-                                ],
-                                "properties": {
-                                    "name": {
-                                        "type": "string",
-                                        "example": "TOEFL"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Tag updated successfully"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            },
-            "delete": {
-                "tags": [
-                    "Admin Exam Tags"
-                ],
-                "summary": "Delete exam tag",
-                "operationId": "b0b5feaaca7932e4632dd6180cdbde0a",
-                "parameters": [
-                    {
-                        "name": "tag",
-                        "in": "path",
-                        "description": "Exam Tag ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Tag deleted successfully"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
         "/admin/examtype": {
             "get": {
                 "tags": [
@@ -2090,6 +1905,774 @@
                                         "message": {
                                             "type": "string",
                                             "example": "Unauthorized"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/exam-tags": {
+            "get": {
+                "tags": [
+                    "Admin Exam Tags"
+                ],
+                "summary": "Get exam tags list",
+                "operationId": "9e40fe9f4bfc9250f37ab311e6dca7da",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by exam name",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "IELTS"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of records per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Exam tags list"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Admin Exam Tags"
+                ],
+                "summary": "Create exam tag",
+                "operationId": "854eeea5a5aa2507f065b6997e2ac4d0",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "IELTS"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Tag created successfully"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/exam-tags/{tag}": {
+            "get": {
+                "tags": [
+                    "Admin Exam Tags"
+                ],
+                "summary": "Get exam tag details",
+                "operationId": "624262422847e59e9ccd46d6991858a4",
+                "parameters": [
+                    {
+                        "name": "tag",
+                        "in": "path",
+                        "description": "Exam Tag ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Exam tag details"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Admin Exam Tags"
+                ],
+                "summary": "Update exam tag",
+                "operationId": "615f5f8c7d2b4c838cc0a01c4cdde7ab",
+                "parameters": [
+                    {
+                        "name": "tag",
+                        "in": "path",
+                        "description": "Exam Tag ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "TOEFL"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Tag updated successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Admin Exam Tags"
+                ],
+                "summary": "Delete exam tag",
+                "operationId": "b0b5feaaca7932e4632dd6180cdbde0a",
+                "parameters": [
+                    {
+                        "name": "tag",
+                        "in": "path",
+                        "description": "Exam Tag ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Tag deleted successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/forum/questions": {
+            "get": {
+                "tags": [
+                    "Admin Forum Questions"
+                ],
+                "summary": "List admin-created discussion topics",
+                "description": "List admin-created discussion topics.",
+                "operationId": "fe06f7a846d457c06ee2c10290916e79",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search term",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter",
+                        "in": "query",
+                        "description": "Filter by created by admin",
+                        "required": false,
+                        "schema": {
+                            "type": "enum",
+                            "enum": [
+                                "admin",
+                                "student"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Discussion topics list",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "properties": {
+                                            "id": {
+                                                "type": "integer"
+                                            },
+                                            "question": {
+                                                "type": "string"
+                                            },
+                                            "exam_type": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            },
+                                            "admin": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            },
+                                            "answers_count": {
+                                                "type": "integer"
+                                            },
+                                            "bookmarks_count": {
+                                                "type": "integer"
+                                            },
+                                            "created_at": {
+                                                "type": "string",
+                                                "format": "date-time"
+                                            },
+                                            "updated_at": {
+                                                "type": "string",
+                                                "format": "date-time"
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Admin Forum Questions"
+                ],
+                "summary": "Store discussion topic",
+                "description": "Store discussion topic.",
+                "operationId": "647f944bf32738d698dc716c7a9e638b",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "question": {
+                                        "type": "string",
+                                        "example": "What is the capital of Nepal?"
+                                    },
+                                    "exam_type_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Discussion topic created successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Discussion topic created successfully."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "question": {
+                                                    "type": "string",
+                                                    "example": "What is the capital of Nepal?"
+                                                },
+                                                "exam_type": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "name": {
+                                                            "type": "string",
+                                                            "example": "Public Service Commission"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "admin": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "name": {
+                                                            "type": "string",
+                                                            "example": "Admin"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "answers_count": {
+                                                    "type": "integer",
+                                                    "example": 0
+                                                },
+                                                "bookmarks_count": {
+                                                    "type": "integer",
+                                                    "example": 0
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/forum/questions/{id}": {
+            "get": {
+                "tags": [
+                    "Admin Forum Questions"
+                ],
+                "summary": "Show discussion topic",
+                "description": "Show discussion topic.",
+                "operationId": "891bfc982a262c645784d57aaa59c212",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Discussion topic ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Discussion topic",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "properties": {
+                                            "id": {
+                                                "type": "integer"
+                                            },
+                                            "question": {
+                                                "type": "string"
+                                            },
+                                            "exam_type": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            },
+                                            "admin": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            },
+                                            "answers_count": {
+                                                "type": "integer"
+                                            },
+                                            "bookmarks_count": {
+                                                "type": "integer"
+                                            },
+                                            "created_at": {
+                                                "type": "string",
+                                                "format": "date-time"
+                                            },
+                                            "updated_at": {
+                                                "type": "string",
+                                                "format": "date-time"
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Admin Forum Questions"
+                ],
+                "summary": "Update discussion topic",
+                "description": "Update discussion topic.",
+                "operationId": "99218c0b617a06b634d24436a8e9d21c",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Discussion topic ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "question": {
+                                        "type": "string",
+                                        "example": "What is the capital of Nepal?"
+                                    },
+                                    "exam_type_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Discussion topic updated successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Discussion topic updated successfully."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "question": {
+                                                    "type": "string",
+                                                    "example": "What is the capital of Nepal?"
+                                                },
+                                                "exam_type": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "name": {
+                                                            "type": "string",
+                                                            "example": "Public Service Commission"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "admin": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "name": {
+                                                            "type": "string",
+                                                            "example": "Admin"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "answers_count": {
+                                                    "type": "integer",
+                                                    "example": 0
+                                                },
+                                                "bookmarks_count": {
+                                                    "type": "integer",
+                                                    "example": 0
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Admin Forum Questions"
+                ],
+                "summary": "Delete discussion topic",
+                "description": "Delete discussion topic.",
+                "operationId": "ad2272c5e16b0111703f174f34475dd6",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Discussion topic ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Discussion topic deleted successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Discussion topic deleted successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/forum/questions/{id}/engagement": {
+            "get": {
+                "tags": [
+                    "Admin Forum Questions"
+                ],
+                "summary": "Get discussion engagement",
+                "description": "Get discussion engagement.",
+                "operationId": "fbcb260e38f6e5b231f1ac1348ec9d4f",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Discussion topic ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 10
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "Search"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Discussion engagement fetched successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Discussion engagement fetched successfully."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "answer": {
+                                                                "type": "string",
+                                                                "example": "Answer"
+                                                            },
+                                                            "forum_question_id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "user_id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "deleted": {
+                                                                "type": "integer",
+                                                                "example": 0
+                                                            },
+                                                            "created_at": {
+                                                                "type": "string",
+                                                                "format": "date-time"
+                                                            },
+                                                            "updated_at": {
+                                                                "type": "string",
+                                                                "format": "date-time"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "example": 10
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                }
+                                            },
+                                            "type": "object"
                                         }
                                     },
                                     "type": "object"
@@ -5360,216 +5943,6 @@
                 "responses": {
                     "200": {
                         "description": "Blocked users fetched successfully"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/blog": {
-            "get": {
-                "tags": [
-                    "Blog"
-                ],
-                "summary": "Fetch all list of blogs",
-                "description": "Fetch all blogs with title,excerpt and timestamps",
-                "operationId": "BlogList",
-                "parameters": [
-                    {
-                        "name": "page",
-                        "in": "query",
-                        "description": "Page number for pagination",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "example": 1
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Successfully retrieved solutions",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Solutions retrieved successfully"
-                                        },
-                                        "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "integer"
-                                                    },
-                                                    "exam_id": {
-                                                        "type": "integer"
-                                                    },
-                                                    "student_id": {
-                                                        "type": "integer"
-                                                    },
-                                                    "answer": {
-                                                        "type": "string"
-                                                    },
-                                                    "created_at": {
-                                                        "type": "string",
-                                                        "format": "date-time"
-                                                    },
-                                                    "updated_at": {
-                                                        "type": "string",
-                                                        "format": "date-time"
-                                                    }
-                                                },
-                                                "type": "object"
-                                            }
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "No solutions found for this exam",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "No solutions found for this exam."
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized - The user is not authenticated",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Unauthorized"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/blog/{blog}": {
-            "get": {
-                "tags": [
-                    "Blog"
-                ],
-                "summary": "Show blog",
-                "description": "Show a blog based on its slug",
-                "operationId": "ShowBlog",
-                "parameters": [
-                    {
-                        "name": "blog",
-                        "in": "path",
-                        "description": "Slug of a blog",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "example": "title-of-the-blog"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Successfully retrieved solutions",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Solutions retrieved successfully"
-                                        },
-                                        "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "integer"
-                                                    },
-                                                    "exam_id": {
-                                                        "type": "integer"
-                                                    },
-                                                    "student_id": {
-                                                        "type": "integer"
-                                                    },
-                                                    "answer": {
-                                                        "type": "string"
-                                                    },
-                                                    "created_at": {
-                                                        "type": "string",
-                                                        "format": "date-time"
-                                                    },
-                                                    "updated_at": {
-                                                        "type": "string",
-                                                        "format": "date-time"
-                                                    }
-                                                },
-                                                "type": "object"
-                                            }
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "No solutions found for this exam",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "No solutions found for this exam."
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized - The user is not authenticated",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Unauthorized"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
                     }
                 },
                 "security": [
@@ -11052,66 +11425,6 @@
                 }
             }
         },
-        "/migrate": {
-            "get": {
-                "tags": [
-                    "AnswerSheet Migration"
-                ],
-                "summary": "Migrate old answer sheet data to new format",
-                "description": "This endpoint migrates legacy answer sheet records from the old format (answersheet table) into the new answersheets table format.",
-                "operationId": "migrateAnswersheets",
-                "responses": {
-                    "200": {
-                        "description": "Migration completed successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Migration completed successfully."
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Old answer sheet or student not found",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "example": "Old answer sheet or student not found"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Server error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "example": "Migration failed: {error_message}"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/notification": {
             "get": {
                 "tags": [
@@ -15844,6 +16157,680 @@
                 }
             }
         },
+        "/exams/{exams}/examsdetail": {
+            "get": {
+                "tags": [
+                    "Corporate Student Exam"
+                ],
+                "summary": "Get exam intro and sections",
+                "description": "Get exam introduction and sections.",
+                "operationId": "b1e0634fcebcb41459f3cb6e0f381315",
+                "parameters": [
+                    {
+                        "name": "exams",
+                        "in": "path",
+                        "description": "Exam slug",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": ""
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Exam intro data",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "list of section in exam"
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 10
+                                                },
+                                                "corporate_exam_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "title": {
+                                                    "type": "string",
+                                                    "example": "Exam Section A-45"
+                                                },
+                                                "detail": {
+                                                    "type": "string",
+                                                    "example": "Detailed description of Exam Section A-45"
+                                                },
+                                                "is_published": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "format": "date-time",
+                                                    "example": "2024-01-01T12:00:00Z"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "format": "date-time",
+                                                    "example": "2024-01-02T12:00:00Z"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required"
+                    },
+                    "403": {
+                        "description": "You do not have access to this exam"
+                    },
+                    "404": {
+                        "description": "Exam not found or not published"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/exam/{exam}/section/{section}/startexam": {
+            "post": {
+                "tags": [
+                    "Corporate Student Exam"
+                ],
+                "summary": "Start a section exam attempt",
+                "description": "Start exam section attempt.",
+                "operationId": "9e97cd5b0640b1cf1cadf11327fef2d1",
+                "parameters": [
+                    {
+                        "name": "exam",
+                        "in": "path",
+                        "description": "Corporate Exam Slug",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": ""
+                        }
+                    },
+                    {
+                        "name": "section",
+                        "in": "path",
+                        "description": "Exam SectionSlug",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": ""
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Exam attempt started",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Attempt detail"
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "attempt_id": {
+                                                    "type": "integer",
+                                                    "example": 4
+                                                },
+                                                "exam_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "section_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "student_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "Ram"
+                                                },
+                                                "email": {
+                                                    "type": "string",
+                                                    "example": "example@gmail.com"
+                                                },
+                                                "phone": {
+                                                    "type": "string",
+                                                    "example": "980000000"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Attempt limit exceeded"
+                    },
+                    "401": {
+                        "description": "Authentication required"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/get-question/{attempt_id}": {
+            "get": {
+                "tags": [
+                    "Corporate Student Exam"
+                ],
+                "summary": "Get questions for an active exam attempt",
+                "description": "Get questions for an exam attempt.",
+                "operationId": "e0550a194150fff4376d7ee9c5027322",
+                "parameters": [
+                    {
+                        "name": "attempt_id",
+                        "in": "path",
+                        "description": "Exam attempt ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 100
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Questions per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Section question list",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "section question list"
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 4
+                                                },
+                                                "section_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "question_type": {
+                                                    "type": "string",
+                                                    "example": "MCQ"
+                                                },
+                                                "question": {
+                                                    "type": "string",
+                                                    "example": "What is 2 + 2?"
+                                                },
+                                                "description": {
+                                                    "type": "string",
+                                                    "example": "Basic math question"
+                                                },
+                                                "full_marks": {
+                                                    "type": "integer",
+                                                    "example": 5
+                                                },
+                                                "negative_marks": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "options": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 10
+                                                            },
+                                                            "option": {
+                                                                "type": "string",
+                                                                "example": "4"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    },
+                                                    "nullable": true
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "example": "2025-01-10 10:00:00"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "example": "2025-01-10 10:00:00"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized access to this attempt"
+                    },
+                    "404": {
+                        "description": "Exam attempt not found or already submitted"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/submit-answer/{attempt_id}": {
+            "post": {
+                "tags": [
+                    "Corporate Student Exam Answer"
+                ],
+                "summary": "Submit answers for an exam attempt",
+                "description": "Submit or update answers for an exam attempt.",
+                "operationId": "506cf5e1909ff7b8c7cd6f925f52b2d7",
+                "parameters": [
+                    {
+                        "name": "attempt_id",
+                        "in": "path",
+                        "description": "Exam attempt ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 101
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "Answers payload",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "array",
+                                "items": {
+                                    "properties": {
+                                        "question_id": {
+                                            "type": "integer",
+                                            "example": 55
+                                        },
+                                        "option_id": {
+                                            "type": "integer",
+                                            "example": 3,
+                                            "nullable": true
+                                        },
+                                        "subjective_answer": {
+                                            "type": "string",
+                                            "example": "Polymorphism allows multiple forms",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Answer saved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "your Answer have been save"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized access to this attempt"
+                    },
+                    "404": {
+                        "description": "Exam attempt not found or already submitted"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/submit-exam/{attempt_id}": {
+            "post": {
+                "tags": [
+                    "Corporate Student Exam Answer"
+                ],
+                "summary": "Submit exam attempt",
+                "description": "Submit an exam attempt for evaluation.",
+                "operationId": "d3077e5eccfc78954b859a35108f9383",
+                "parameters": [
+                    {
+                        "name": "attempt_id",
+                        "in": "path",
+                        "description": "Exam attempt ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 101
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Exam submitted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Thank you for Submission"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized access to this attempt"
+                    },
+                    "404": {
+                        "description": "Exam attempt not found or already submitted"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/exam/{exam}/register-public": {
+            "post": {
+                "tags": [
+                    "Corporate Exams Auth"
+                ],
+                "summary": "Register student for public exam",
+                "description": "Register a student for a public exam (no login required).",
+                "operationId": "27517a6d85bf3d9e6064338bcf3837d3",
+                "parameters": [
+                    {
+                        "name": "exam",
+                        "in": "path",
+                        "description": "Corporate Exam ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": ""
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "phone"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "John Doe"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "john@example.com"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "9800000000"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Student registered successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "student register successfull"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "email": {
+                                                        "type": "string"
+                                                    },
+                                                    "phone": {
+                                                        "type": "string"
+                                                    },
+                                                    "token": {
+                                                        "type": "string",
+                                                        "example": "eyJ0eXAiOiJKV1QiLCJhbGci..."
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Exam requires login"
+                    },
+                    "429": {
+                        "description": "Attempt limit exceeded"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/exams/{exam}/private-login": {
+            "post": {
+                "tags": [
+                    "Corporate Exams Auth"
+                ],
+                "summary": "Participant login for exam",
+                "description": "Login participant for a specific exam.",
+                "operationId": "cfccb4e7271f3685efe6d98c0175f05a",
+                "parameters": [
+                    {
+                        "name": "exam",
+                        "in": "path",
+                        "description": "Corporate Exam ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": ""
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "participant@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Participant logged in successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Participant logged in successfully"
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "user": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 5
+                                                        },
+                                                        "name": {
+                                                            "type": "string",
+                                                            "example": "Participant Name"
+                                                        },
+                                                        "email": {
+                                                            "type": "string",
+                                                            "example": "participant@example.com"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "token": {
+                                                    "type": "string",
+                                                    "example": "eyJ0eXAiOiJKV1QiLCJhbGci..."
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid credentials"
+                    },
+                    "403": {
+                        "description": "Participant not assigned to this exam"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/auth/logout": {
+            "post": {
+                "tags": [
+                    "Corporate Exams Auth"
+                ],
+                "summary": "Logout user",
+                "description": "Logout authenticated user (invalidate JWT token).",
+                "operationId": "ee0ef42a376afec2e23a1f316dd43b37",
+                "responses": {
+                    "200": {
+                        "description": "Successfully logged out",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Successfully logged out"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Logout failed"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/student/register": {
             "post": {
                 "tags": [
@@ -17069,680 +18056,6 @@
                 }
             }
         },
-        "/exam/{exam}/register-public": {
-            "post": {
-                "tags": [
-                    "Corporate Exams Auth"
-                ],
-                "summary": "Register student for public exam",
-                "description": "Register a student for a public exam (no login required).",
-                "operationId": "27517a6d85bf3d9e6064338bcf3837d3",
-                "parameters": [
-                    {
-                        "name": "exam",
-                        "in": "path",
-                        "description": "Corporate Exam ID",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "example": ""
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "required": [
-                                    "name",
-                                    "email",
-                                    "phone"
-                                ],
-                                "properties": {
-                                    "name": {
-                                        "type": "string",
-                                        "example": "John Doe"
-                                    },
-                                    "email": {
-                                        "type": "string",
-                                        "format": "email",
-                                        "example": "john@example.com"
-                                    },
-                                    "phone": {
-                                        "type": "string",
-                                        "example": "9800000000"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Student registered successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "student register successfull"
-                                        },
-                                        "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "properties": {
-                                                    "name": {
-                                                        "type": "string"
-                                                    },
-                                                    "email": {
-                                                        "type": "string"
-                                                    },
-                                                    "phone": {
-                                                        "type": "string"
-                                                    },
-                                                    "token": {
-                                                        "type": "string",
-                                                        "example": "eyJ0eXAiOiJKV1QiLCJhbGci..."
-                                                    }
-                                                },
-                                                "type": "object"
-                                            }
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Exam requires login"
-                    },
-                    "429": {
-                        "description": "Attempt limit exceeded"
-                    },
-                    "422": {
-                        "description": "Validation error"
-                    }
-                }
-            }
-        },
-        "/exams/{exam}/private-login": {
-            "post": {
-                "tags": [
-                    "Corporate Exams Auth"
-                ],
-                "summary": "Participant login for exam",
-                "description": "Login participant for a specific exam.",
-                "operationId": "cfccb4e7271f3685efe6d98c0175f05a",
-                "parameters": [
-                    {
-                        "name": "exam",
-                        "in": "path",
-                        "description": "Corporate Exam ID",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "example": ""
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "required": [
-                                    "email",
-                                    "password"
-                                ],
-                                "properties": {
-                                    "email": {
-                                        "type": "string",
-                                        "format": "email",
-                                        "example": "participant@example.com"
-                                    },
-                                    "password": {
-                                        "type": "string",
-                                        "format": "password",
-                                        "example": "password123"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Participant logged in successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Participant logged in successfully"
-                                        },
-                                        "data": {
-                                            "properties": {
-                                                "user": {
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": "integer",
-                                                            "example": 5
-                                                        },
-                                                        "name": {
-                                                            "type": "string",
-                                                            "example": "Participant Name"
-                                                        },
-                                                        "email": {
-                                                            "type": "string",
-                                                            "example": "participant@example.com"
-                                                        }
-                                                    },
-                                                    "type": "object"
-                                                },
-                                                "token": {
-                                                    "type": "string",
-                                                    "example": "eyJ0eXAiOiJKV1QiLCJhbGci..."
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Invalid credentials"
-                    },
-                    "403": {
-                        "description": "Participant not assigned to this exam"
-                    },
-                    "422": {
-                        "description": "Validation error"
-                    }
-                }
-            }
-        },
-        "/auth/logout": {
-            "post": {
-                "tags": [
-                    "Corporate Exams Auth"
-                ],
-                "summary": "Logout user",
-                "description": "Logout authenticated user (invalidate JWT token).",
-                "operationId": "ee0ef42a376afec2e23a1f316dd43b37",
-                "responses": {
-                    "200": {
-                        "description": "Successfully logged out",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Successfully logged out"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized"
-                    },
-                    "500": {
-                        "description": "Logout failed"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/exams/{exams}/examsdetail": {
-            "get": {
-                "tags": [
-                    "Corporate Student Exam"
-                ],
-                "summary": "Get exam intro and sections",
-                "description": "Get exam introduction and sections.",
-                "operationId": "b1e0634fcebcb41459f3cb6e0f381315",
-                "parameters": [
-                    {
-                        "name": "exams",
-                        "in": "path",
-                        "description": "Exam slug",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "example": ""
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Exam intro data",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "list of section in exam"
-                                        },
-                                        "data": {
-                                            "properties": {
-                                                "id": {
-                                                    "type": "integer",
-                                                    "example": 10
-                                                },
-                                                "corporate_exam_id": {
-                                                    "type": "integer",
-                                                    "example": 1
-                                                },
-                                                "title": {
-                                                    "type": "string",
-                                                    "example": "Exam Section A-45"
-                                                },
-                                                "detail": {
-                                                    "type": "string",
-                                                    "example": "Detailed description of Exam Section A-45"
-                                                },
-                                                "is_published": {
-                                                    "type": "integer",
-                                                    "example": 1
-                                                },
-                                                "created_at": {
-                                                    "type": "string",
-                                                    "format": "date-time",
-                                                    "example": "2024-01-01T12:00:00Z"
-                                                },
-                                                "updated_at": {
-                                                    "type": "string",
-                                                    "format": "date-time",
-                                                    "example": "2024-01-02T12:00:00Z"
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Authentication required"
-                    },
-                    "403": {
-                        "description": "You do not have access to this exam"
-                    },
-                    "404": {
-                        "description": "Exam not found or not published"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/exam/{exam}/section/{section}/startexam": {
-            "post": {
-                "tags": [
-                    "Corporate Student Exam"
-                ],
-                "summary": "Start a section exam attempt",
-                "description": "Start exam section attempt.",
-                "operationId": "9e97cd5b0640b1cf1cadf11327fef2d1",
-                "parameters": [
-                    {
-                        "name": "exam",
-                        "in": "path",
-                        "description": "Corporate Exam Slug",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "example": ""
-                        }
-                    },
-                    {
-                        "name": "section",
-                        "in": "path",
-                        "description": "Exam SectionSlug",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "example": ""
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Exam attempt started",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Attempt detail"
-                                        },
-                                        "data": {
-                                            "properties": {
-                                                "attempt_id": {
-                                                    "type": "integer",
-                                                    "example": 4
-                                                },
-                                                "exam_id": {
-                                                    "type": "integer",
-                                                    "example": 1
-                                                },
-                                                "section_id": {
-                                                    "type": "integer",
-                                                    "example": 1
-                                                },
-                                                "student_id": {
-                                                    "type": "integer",
-                                                    "example": 1
-                                                },
-                                                "name": {
-                                                    "type": "string",
-                                                    "example": "Ram"
-                                                },
-                                                "email": {
-                                                    "type": "string",
-                                                    "example": "example@gmail.com"
-                                                },
-                                                "phone": {
-                                                    "type": "string",
-                                                    "example": "980000000"
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Attempt limit exceeded"
-                    },
-                    "401": {
-                        "description": "Authentication required"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/get-question/{attempt_id}": {
-            "get": {
-                "tags": [
-                    "Corporate Student Exam"
-                ],
-                "summary": "Get questions for an active exam attempt",
-                "description": "Get questions for an exam attempt.",
-                "operationId": "e0550a194150fff4376d7ee9c5027322",
-                "parameters": [
-                    {
-                        "name": "attempt_id",
-                        "in": "path",
-                        "description": "Exam attempt ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "example": 100
-                        }
-                    },
-                    {
-                        "name": "per_page",
-                        "in": "query",
-                        "description": "Questions per page",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "example": 10
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Section question list",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "section question list"
-                                        },
-                                        "data": {
-                                            "properties": {
-                                                "id": {
-                                                    "type": "integer",
-                                                    "example": 4
-                                                },
-                                                "section_id": {
-                                                    "type": "integer",
-                                                    "example": 1
-                                                },
-                                                "question_type": {
-                                                    "type": "string",
-                                                    "example": "MCQ"
-                                                },
-                                                "question": {
-                                                    "type": "string",
-                                                    "example": "What is 2 + 2?"
-                                                },
-                                                "description": {
-                                                    "type": "string",
-                                                    "example": "Basic math question"
-                                                },
-                                                "full_marks": {
-                                                    "type": "integer",
-                                                    "example": 5
-                                                },
-                                                "negative_marks": {
-                                                    "type": "integer",
-                                                    "example": 1
-                                                },
-                                                "options": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "properties": {
-                                                            "id": {
-                                                                "type": "integer",
-                                                                "example": 10
-                                                            },
-                                                            "option": {
-                                                                "type": "string",
-                                                                "example": "4"
-                                                            }
-                                                        },
-                                                        "type": "object"
-                                                    },
-                                                    "nullable": true
-                                                },
-                                                "created_at": {
-                                                    "type": "string",
-                                                    "example": "2025-01-10 10:00:00"
-                                                },
-                                                "updated_at": {
-                                                    "type": "string",
-                                                    "example": "2025-01-10 10:00:00"
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized access to this attempt"
-                    },
-                    "404": {
-                        "description": "Exam attempt not found or already submitted"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/submit-answer/{attempt_id}": {
-            "post": {
-                "tags": [
-                    "Corporate Student Exam Answer"
-                ],
-                "summary": "Submit answers for an exam attempt",
-                "description": "Submit or update answers for an exam attempt.",
-                "operationId": "506cf5e1909ff7b8c7cd6f925f52b2d7",
-                "parameters": [
-                    {
-                        "name": "attempt_id",
-                        "in": "path",
-                        "description": "Exam attempt ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "example": 101
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "description": "Answers payload",
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "array",
-                                "items": {
-                                    "properties": {
-                                        "question_id": {
-                                            "type": "integer",
-                                            "example": 55
-                                        },
-                                        "option_id": {
-                                            "type": "integer",
-                                            "example": 3,
-                                            "nullable": true
-                                        },
-                                        "subjective_answer": {
-                                            "type": "string",
-                                            "example": "Polymorphism allows multiple forms",
-                                            "nullable": true
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Answer saved successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "your Answer have been save"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized access to this attempt"
-                    },
-                    "404": {
-                        "description": "Exam attempt not found or already submitted"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/submit-exam/{attempt_id}": {
-            "post": {
-                "tags": [
-                    "Corporate Student Exam Answer"
-                ],
-                "summary": "Submit exam attempt",
-                "description": "Submit an exam attempt for evaluation.",
-                "operationId": "d3077e5eccfc78954b859a35108f9383",
-                "parameters": [
-                    {
-                        "name": "attempt_id",
-                        "in": "path",
-                        "description": "Exam attempt ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "example": 101
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Exam submitted successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Thank you for Submission"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized access to this attempt"
-                    },
-                    "404": {
-                        "description": "Exam attempt not found or already submitted"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
         "/subjects": {
             "get": {
                 "tags": [
@@ -18733,86 +19046,6 @@
                         "bearerAuth": []
                     }
                 ]
-            }
-        },
-        "/teachers": {
-            "get": {
-                "tags": [
-                    "Teachers"
-                ],
-                "summary": "Get list of teachers",
-                "description": "Fetches all teachers with their details such as image, username, fullname, email, phone, and location",
-                "operationId": "dbea6118252d78b5ca1fd888c3dce6e2",
-                "responses": {
-                    "200": {
-                        "description": "Teacher List fetched successfully.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Teacher List fetched successfully."
-                                        },
-                                        "students": {
-                                            "type": "array",
-                                            "items": {
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "integer",
-                                                        "example": 1
-                                                    },
-                                                    "image": {
-                                                        "type": "string",
-                                                        "example": "image_url"
-                                                    },
-                                                    "username": {
-                                                        "type": "string",
-                                                        "example": "teacher_username"
-                                                    },
-                                                    "fullname": {
-                                                        "type": "string",
-                                                        "example": "John Doe"
-                                                    },
-                                                    "email": {
-                                                        "type": "string",
-                                                        "example": "teacher@example.com"
-                                                    },
-                                                    "phone": {
-                                                        "type": "string",
-                                                        "example": "+1234567890"
-                                                    },
-                                                    "location": {
-                                                        "type": "string",
-                                                        "example": "New York"
-                                                    }
-                                                },
-                                                "type": "object"
-                                            }
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Invalid request"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    }
-                }
             }
         },
         "/teacher/doubts": {
@@ -20176,6 +20409,86 @@
                     }
                 }
             }
+        },
+        "/teachers": {
+            "get": {
+                "tags": [
+                    "Teachers"
+                ],
+                "summary": "Get list of teachers",
+                "description": "Fetches all teachers with their details such as image, username, fullname, email, phone, and location",
+                "operationId": "dbea6118252d78b5ca1fd888c3dce6e2",
+                "responses": {
+                    "200": {
+                        "description": "Teacher List fetched successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Teacher List fetched successfully."
+                                        },
+                                        "students": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "image": {
+                                                        "type": "string",
+                                                        "example": "image_url"
+                                                    },
+                                                    "username": {
+                                                        "type": "string",
+                                                        "example": "teacher_username"
+                                                    },
+                                                    "fullname": {
+                                                        "type": "string",
+                                                        "example": "John Doe"
+                                                    },
+                                                    "email": {
+                                                        "type": "string",
+                                                        "example": "teacher@example.com"
+                                                    },
+                                                    "phone": {
+                                                        "type": "string",
+                                                        "example": "+1234567890"
+                                                    },
+                                                    "location": {
+                                                        "type": "string",
+                                                        "example": "New York"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Invalid request"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "tags": [
@@ -20208,12 +20521,16 @@
             "description": "Admin Blog Tag"
         },
         {
+            "name": "Admin Exam Type",
+            "description": "Admin Exam Type"
+        },
+        {
             "name": "Admin Exam Tags",
             "description": "Admin Exam Tags"
         },
         {
-            "name": "Admin Exam Type",
-            "description": "Admin Exam Type"
+            "name": "Admin Forum Questions",
+            "description": "Admin Forum Questions"
         },
         {
             "name": "Forum Question Report",
@@ -20268,10 +20585,6 @@
             "description": "Admin Blocked User"
         },
         {
-            "name": "Blog",
-            "description": "Blog"
-        },
-        {
             "name": "Bookmarks",
             "description": "Bookmarks"
         },
@@ -20324,10 +20637,6 @@
             "description": "Exam Types"
         },
         {
-            "name": "AnswerSheet Migration",
-            "description": "AnswerSheet Migration"
-        },
-        {
             "name": "Organizations",
             "description": "Organizations"
         },
@@ -20352,18 +20661,6 @@
             "description": "Exam Tags"
         },
         {
-            "name": "Students",
-            "description": "Students"
-        },
-        {
-            "name": "Google",
-            "description": "Google"
-        },
-        {
-            "name": "Corporate Exams Auth",
-            "description": "Corporate Exams Auth"
-        },
-        {
             "name": "Corporate Student Exam",
             "description": "Corporate Student Exam"
         },
@@ -20372,16 +20669,24 @@
             "description": "Corporate Student Exam Answer"
         },
         {
+            "name": "Corporate Exams Auth",
+            "description": "Corporate Exams Auth"
+        },
+        {
+            "name": "Students",
+            "description": "Students"
+        },
+        {
+            "name": "Google",
+            "description": "Google"
+        },
+        {
             "name": "Subjects",
             "description": "Subjects"
         },
         {
             "name": "Subscription",
             "description": "Subscription"
-        },
-        {
-            "name": "Teachers",
-            "description": "Teachers"
         },
         {
             "name": "TeacherDoubt",
@@ -20402,6 +20707,10 @@
         {
             "name": "TeacherQuestion",
             "description": "TeacherQuestion"
+        },
+        {
+            "name": "Teachers",
+            "description": "Teachers"
         }
     ],
     "components": {

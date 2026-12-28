@@ -96,6 +96,7 @@ class ForumController extends Controller
      * )
      */
 
+
     public function fetchQuestions()
     {
         $user = Auth::guard('api')->user();
@@ -115,30 +116,33 @@ class ForumController extends Controller
             ->values()
             ->toArray();
 
-        $questions = ForumQuestion::whereRelation(
-            'studentProfile',
-            'exam_type_id',
-            $user->exam_type_id
-        )
+        $questions = ForumQuestion::where('exam_type_id', $user->exam_type_id)
+            ->where('deleted', 0)
+
+            // Hide questions from blocked users.
+            // Admin-created questions have user_id = null.
+            ->where(function ($query) use ($blockedUsers) {
+                $query->whereNull('user_id')
+                    ->orWhereNotIn('user_id', $blockedUsers);
+            })
+
             ->with([
                 'studentProfile',
+                'admin',
 
                 'answers' => function ($query) use ($blockedUsers) {
                     $query->whereNotIn('user_id', $blockedUsers)
                         ->with('studentProfile');
                 }
             ])
+
             ->withCount([
                 'answers' => function ($query) use ($blockedUsers) {
                     $query->whereNotIn('user_id', $blockedUsers);
                 }
             ])
-            ->where('deleted', '0')
 
-            // Don't show questions from blocked users
-            ->whereNotIn('user_id', $blockedUsers)
-
-            ->orderBy('id', 'DESC')
+            ->orderByDesc('id')
             ->paginate(4);
 
         $data = $this->setupPagination(
@@ -148,6 +152,7 @@ class ForumController extends Controller
 
         return response()->json($data);
     }
+
 
     /**
      * @OA\Get(
@@ -287,8 +292,11 @@ class ForumController extends Controller
             'question' => 'required|string|max:1000',
         ]);
         $question = $validatedData['question'];
-        $user->forum_questions()->create([
-            'question' => $question
+        $question = $user->forum_questions()->create([
+            'question' => $validatedData['question'],
+            'exam_type_id' => $user->exam_type_id,
+            'created_by_admin' => false,
+            'deleted' => 0,
         ]);
 
         return response()->json([

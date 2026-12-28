@@ -11,14 +11,15 @@ class ForumQuestion extends Model
     use HasFactory;
 
     protected $perPage = 12;
-    protected $fillable = ['user_id', 'question', 'deleted'];
+    protected $fillable = ['user_id', 'question', 'exam_type_id', 'admin_id', 'created_by_admin', 'deleted'];
 
     protected function casts(): array
     {
         return [
             'id' => 'integer',
             'deleted' => 'integer',
-            'user_id' => 'integer'
+            'user_id' => 'integer',
+            'created_by_admin' => 'boolean'
         ];
     }
 
@@ -26,8 +27,8 @@ class ForumQuestion extends Model
     {
         parent::boot();
         static::creating(function ($forum_question) {
-            $user = Auth::guard('api')->user();
-            $forum_question->user_id = $user->id;
+            // $user = Auth::guard('api')->user();
+            // $forum_question->user_id = $user->id;
             $forum_question->deleted = 0;
         });
     }
@@ -47,5 +48,13 @@ class ForumQuestion extends Model
     public function bookmarks()
     {
         return $this->hasMany(Bookmark::class, 'question_id');
+    }
+    public function examType()
+    {
+        return $this->belongsTo(ExamType::class, 'exam_type_id');
+    }
+    public function admin()
+    {
+        return $this->belongsTo(User::class, 'admin_id');
     }
 }

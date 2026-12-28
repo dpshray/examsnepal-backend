@@ -24,6 +24,7 @@ use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\Admin\AdminInstituteController;
+use App\Http\Controllers\Admin\Forum\AdminForumQuestionController;
 use App\Http\Controllers\BankQuestionController;
 use App\Http\Controllers\DoubtController;
 use App\Http\Controllers\AnswerSheetController;
@@ -218,6 +219,13 @@ Route::apiResource('user/blogs', AdminBlogController::class)->scoped(['blog' => 
 // })->withoutMiddleware('auth:api');
 
 Route::middleware(['auth:users', 'role:admin'])->group(function () {
+    Route::controller(AdminForumQuestionController::class)->group(function () {
+        Route::get('/admin/forum/questions', 'index');
+        Route::post('/admin/forum/questions', 'store');
+        Route::put('/admin/forum/questions/{id}', 'update');
+        Route::delete('/admin/forum/questions/{id}', 'destroy');
+        Route::get('/admin/forum/questions/{id}/engagement', 'engagement');
+    });
     Route::get('/admin/dashboard/summary', [AdminDashboardController::class, 'summary']);
     Route::get('/admin/doubts/stats', [AdminDashboardController::class, 'doubtStats']);
     Route::get('/admin/students/stats', [AdminDashboardController::class, 'studentStats']);
