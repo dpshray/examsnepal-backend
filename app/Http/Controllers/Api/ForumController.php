@@ -289,7 +289,7 @@ class ForumController extends Controller
         $user = Auth::guard('api')->user();
 
         $validatedData = $request->validate([
-            'question' => 'required|string|max:1000',
+            'question' => 'required|string',
         ]);
         $question = $validatedData['question'];
         $question = $user->forum_questions()->create([

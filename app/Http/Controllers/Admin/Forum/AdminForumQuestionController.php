@@ -201,7 +201,7 @@ class AdminForumQuestionController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'question' => 'required|string|max:1000',
+            'question' => 'required|string',
             'exam_type_id' => [
                 'required',
                 'integer',
