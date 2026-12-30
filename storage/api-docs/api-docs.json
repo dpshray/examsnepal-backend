@@ -2688,6 +2688,99 @@
                 ]
             }
         },
+        "/admin/deletemcq/{id}": {
+            "delete": {
+                "tags": [
+                    "Forum"
+                ],
+                "summary": "Delete an MCQ option",
+                "description": "Allows an authenticated admin to delete an MCQ option belonging to a question created by that admin.",
+                "operationId": "adminDeleteMcq",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "MCQ ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "MCQ deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "MCQ deleted successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Admin is not authorized to delete this MCQ",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthorized"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "MCQ not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Not Found"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/admin/forum-question-report": {
             "get": {
                 "tags": [
@@ -3462,6 +3555,22 @@
                                         "description": "The question to be added.",
                                         "type": "string",
                                         "example": "What is the best way to improve my coding skills?"
+                                    },
+                                    "mcq": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "option": {
+                                                    "type": "string",
+                                                    "example": "Option 1"
+                                                },
+                                                "is_correct": {
+                                                    "type": "boolean",
+                                                    "example": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
                                     }
                                 },
                                 "type": "object"
@@ -3504,6 +3613,22 @@
                                                 }
                                             },
                                             "type": "object"
+                                        },
+                                        "mcq": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "option": {
+                                                        "type": "string",
+                                                        "example": "Option 1"
+                                                    },
+                                                    "is_correct": {
+                                                        "type": "boolean",
+                                                        "example": true
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
                                         }
                                     },
                                     "type": "object"
@@ -3608,6 +3733,26 @@
                                     "question": {
                                         "type": "string",
                                         "example": "What is the capital of Nepal?"
+                                    },
+                                    "mcq": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "option": {
+                                                    "type": "string",
+                                                    "example": "Option 1"
+                                                },
+                                                "is_correct": {
+                                                    "type": "boolean",
+                                                    "example": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
                                     }
                                 },
                                 "type": "object"
@@ -4043,6 +4188,11 @@
                                         "description": "The answer to the question.",
                                         "type": "string",
                                         "example": "To improve your coding skills, practice daily and engage with community projects."
+                                    },
+                                    "mcq_id": {
+                                        "description": "The mcq_id to the question.",
+                                        "type": "integer",
+                                        "example": "1"
                                     }
                                 },
                                 "type": "object"
@@ -4335,6 +4485,99 @@
                                         "message": {
                                             "type": "string",
                                             "example": "Answer deleted successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/student/deletemcq/{id}": {
+            "delete": {
+                "tags": [
+                    "Forum"
+                ],
+                "summary": "Delete an MCQ option",
+                "description": "Deletes an MCQ option belonging to a question created by the authenticated student.",
+                "operationId": "deleteMcq",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "MCQ ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "MCQ deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "MCQ deleted successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized - Authentication required",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - MCQ does not belong to the authenticated student",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthorized"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "MCQ not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "No query results for model"
                                         }
                                     },
                                     "type": "object"

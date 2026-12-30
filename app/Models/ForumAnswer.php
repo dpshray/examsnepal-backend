@@ -11,7 +11,7 @@ class ForumAnswer extends Model
 
     protected $perPage = 12;
     // Define the fillable attributes for mass assignment
-    protected $fillable = ['user_id', 'answer', 'forum_question_id', 'is_deleted'];
+    protected $fillable = ['user_id', 'answer', 'forum_question_id', 'is_deleted', 'forum_question_mcqs'];
 
     protected function casts(): array
     {
@@ -37,5 +37,9 @@ class ForumAnswer extends Model
     public function question()
     {
         return $this->belongsTo(ForumQuestion::class, 'question_id');
+    }
+    public function forum_question_mcqs()
+    {
+        return $this->belongsTo(ForumQuestionMcq::class, 'forum_question_mcqs');
     }
 }

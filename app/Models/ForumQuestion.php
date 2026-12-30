@@ -57,4 +57,8 @@ class ForumQuestion extends Model
     {
         return $this->belongsTo(User::class, 'admin_id');
     }
+    public function mcqs()
+    {
+        return $this->hasMany(ForumQuestionMcq::class, 'forum_question_id');
+    }
 }

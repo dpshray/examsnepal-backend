@@ -26,7 +26,11 @@ class ForumQuestionResource extends JsonResource
             "created_by_admin" => $this->created_by_admin,
             "answers_count" => (int)$this->whenCounted('answers'), #str->int
             "student_profile" => $this->whenLoaded('studentProfile', fn() => new StudentResource($this->studentProfile)),
-            "answers" => $this->whenLoaded('answers', fn() => new ForumAnswerCollection($this->answers))
+            "answers" => $this->whenLoaded('answers', fn() => new ForumAnswerCollection($this->answers)),
+            // "mcqs" => $this->mcqs,
+            "mcqs" => ForumQuestionMcqResource::collection(
+                $this->whenLoaded('mcqs')
+            ),
         ];
     }
 }

@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use App\Models\ForumQuestion;
 use App\Models\ForumAnswer;
 use App\Models\ForumQuestionAnswerReport;
+use App\Models\ForumQuestionMcq;
 use App\Models\StudentProfile;
 use App\Models\UserBlocked;
 use App\Traits\PaginatorTrait;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @OA\Info(
@@ -129,7 +131,7 @@ class ForumController extends Controller
             ->with([
                 'studentProfile',
                 'admin',
-
+                'mcqs',
                 'answers' => function ($query) use ($blockedUsers) {
                     $query->whereNotIn('user_id', $blockedUsers)
                         ->with('studentProfile');
@@ -187,7 +189,7 @@ class ForumController extends Controller
 
         // Fetch questions where the stream matches the student's exam_type
         $questions = ForumQuestion::where('user_id', $user->id)
-            ->with(['studentProfile', 'answers.studentProfile'])
+            ->with(['studentProfile', 'answers.studentProfile', 'mcqs'])
             ->withCount('answers')
             ->where('deleted', '0') // Only fetch non-deleted questions
             ->orderBy('id', 'DESC')
@@ -215,6 +217,7 @@ class ForumController extends Controller
         return response()->json($questions);
     }
 
+
     /**
      * @OA\Post(
      *     path="/student/addquestion",
@@ -223,6 +226,7 @@ class ForumController extends Controller
      *     operationId="addQuestion",
      *     tags={"Forum"},
      *     security={{"bearerAuth": {}}},
+     *
      *     @OA\RequestBody(
      *         required=true,
      *         @OA\JsonContent(
@@ -234,24 +238,49 @@ class ForumController extends Controller
      *                 description="The question to be added.",
      *                 example="What is the best way to improve my coding skills?"
      *             ),
-     *
+     *             @OA\Property(
+     *                 property="mcq",
+     *                 type="array",
+     *                 @OA\Items(
+     *                     type="object",
+     *                     @OA\Property(property="option", type="string", example="Option 1"),
+     *                     @OA\Property(property="is_correct", type="boolean", example=true)
+     *                 )
+     *             )
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=201,
      *         description="Question added successfully.",
      *         @OA\JsonContent(
      *             type="object",
-     *             @OA\Property(property="message", type="string", example="Question added successfully"),
-     *             @OA\Property(property="question", type="object",
+     *             @OA\Property(
+     *                 property="message",
+     *                 type="string",
+     *                 example="Question added successfully"
+     *             ),
+     *             @OA\Property(
+     *                 property="question",
+     *                 type="object",
      *                 @OA\Property(property="id", type="integer", example=1),
      *                 @OA\Property(property="user_id", type="integer", example=123),
      *                 @OA\Property(property="question", type="string", example="What is the best way to improve my coding skills?"),
      *                 @OA\Property(property="stream", type="string", example="Computer Science"),
      *                 @OA\Property(property="deleted", type="integer", example=0)
+     *             ),
+     *             @OA\Property(
+     *                 property="mcq",
+     *                 type="array",
+     *                 @OA\Items(
+     *                     type="object",
+     *                     @OA\Property(property="option", type="string", example="Option 1"),
+     *                     @OA\Property(property="is_correct", type="boolean", example=true)
+     *                 )
      *             )
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=401,
      *         description="Unauthorized",
@@ -260,6 +289,7 @@ class ForumController extends Controller
      *             @OA\Property(property="message", type="string", example="Unauthorized")
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=404,
      *         description="Student profile not found",
@@ -268,20 +298,28 @@ class ForumController extends Controller
      *             @OA\Property(property="message", type="string", example="Student profile not found")
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=422,
      *         description="Validation errors",
      *         @OA\JsonContent(
      *             type="object",
-     *             @OA\Property(property="errors", type="object",
-     *                 @OA\Property(property="question", type="array", @OA\Items(type="string", example="The question field is required"))
+     *             @OA\Property(
+     *                 property="errors",
+     *                 type="object",
+     *                 @OA\Property(
+     *                     property="question",
+     *                     type="array",
+     *                     @OA\Items(
+     *                         type="string",
+     *                         example="The question field is required"
+     *                     )
+     *                 )
      *             )
      *         )
      *     )
      * )
      */
-
-
 
     // Method to add a question
     public function addQuestion(Request $request)
@@ -290,6 +328,9 @@ class ForumController extends Controller
 
         $validatedData = $request->validate([
             'question' => 'required|string',
+            'mcq' => 'nullable|array',
+            'mcq.*.option' => 'required|string',
+            'mcq.*.is_correct' => 'required|boolean'
         ]);
         $question = $validatedData['question'];
         $question = $user->forum_questions()->create([
@@ -298,7 +339,15 @@ class ForumController extends Controller
             'created_by_admin' => false,
             'deleted' => 0,
         ]);
-
+        if ($request->has('mcq')) {
+            foreach ($request->mcq as $mcq) {
+                ForumQuestionMcq::create([
+                    'forum_question_id' => $question->id,
+                    'option' => $mcq['option'],
+                    'is_correct' => $mcq['is_correct'],
+                ]);
+            }
+        }
         return response()->json([
             'message' => 'Question added successfully',
             'question' => $question,
@@ -329,6 +378,15 @@ class ForumController extends Controller
      *         @OA\JsonContent(
      *             required={"question"},
      *             @OA\Property(property="question", type="string", example="What is the capital of Nepal?"),
+     *             @OA\Property(
+     *                 property="mcq",
+     *                 type="array",
+     *                 @OA\Items(
+     *                     @OA\Property(property="id", type="integer", example=1),
+     *                     @OA\Property(property="option", type="string", example="Option 1"),
+     *                     @OA\Property(property="is_correct", type="boolean", example=true)
+     *                 )
+     *             )
      *         )
      *     ),
      *     @OA\Response(
@@ -379,64 +437,99 @@ class ForumController extends Controller
      *     ),
      * )
      */
+
     public function updateQuestion(Request $request, $id)
     {
         $student = Auth::guard('api')->user();
-        $forum_question = $student->forum_questions()->where('id', $id)->where('deleted', 0)->first();
-        // $studentProfile = $this->getAuthenticatedStudentProfile();
 
-        // if ($studentProfile instanceof \Illuminate\Http\JsonResponse) {
-        //     return $studentProfile; // Return the unauthorized or not found response
-        // }
-
-        // Find the question that the user wants to update
-        // $forum_question = ForumQuestion::where('id', $id)
-        //     ->where('user_id', $studentProfile->id)
-        //     ->where('deleted', '0')
-        //     ->first();
-
-        if (empty($forum_question)) {
-            return response()->json(['message' => 'Question not found / already deleted / belongs to another user'], 404);
-        }
-
-        // Validate the request data
-        // $validator = Validator::make($request->all(), [
-        //     'question' => 'required|string|max:1000',
-        // ]);
-        $validated_data = $request->validate([
-            'question' => 'required|string|max:1000',
-        ]);
-
-        // if ($validator->fails()) {
-        //     return response()->json(['errors' => $validator->errors()], 422);
-        // }
-
-        // Check if the updated question already exists for the user
-        $existingQuestion = ForumQuestion::where('user_id', $student->id)
-            ->where('question', $request->input('question'))
-            ->where('id', '!=', $id)
-            ->where('deleted', '0')
+        // Find question belonging to authenticated student
+        $forum_question = $student->forum_questions()
+            ->where('id', $id)
+            ->where('deleted', 0)
             ->first();
 
-        if ($existingQuestion) {
-            return response()->json(['message' => 'You have already created this question'], 409);
+        if (!$forum_question) {
+            return response()->json([
+                'message' => 'Question not found / already deleted / belongs to another user'
+            ], 404);
         }
 
-        // // Check if the student profile has a stream type
-        // // if ($studentProfile->exam_type_id != $forum_question->exam_type_id) {
-        // //     return response()->json(['message' => 'Stream type does not match for the student'], 400);
-        // // }
-
-        // // // Update the question
-        $forum_question->update([
-            'question' => $validated_data['question'],
+        // Validate request
+        $validated_data = $request->validate([
+            'question' => 'required|string|max:1000',
+            'mcq' => 'nullable|array',
+            'mcq.*.id' => 'nullable|integer',
+            'mcq.*.option' => 'required|string',
+            'mcq.*.is_correct' => 'required|boolean',
         ]);
+
+        // Check duplicate question
+        $existingQuestion = ForumQuestion::where('user_id', $student->id)
+            ->where('question', $validated_data['question'])
+            ->where('id', '!=', $id)
+            ->where('deleted', 0)
+            ->exists();
+
+        if ($existingQuestion) {
+            return response()->json([
+                'message' => 'You have already created this question'
+            ], 409);
+        }
+
+        // Verify all MCQ IDs belong to this question
+        if (!empty($validated_data['mcq'])) {
+            foreach ($validated_data['mcq'] as $mcq) {
+                if (!empty($mcq['id'])) {
+                    $exists = $forum_question->mcqs()
+                        ->where('id', $mcq['id'])
+                        ->exists();
+
+                    if (!$exists) {
+                        return response()->json([
+                            'message' => 'MCQ not found for this question'
+                        ], 404);
+                    }
+                }
+            }
+        }
+
+        // Update question and MCQs
+        DB::transaction(function () use ($forum_question, $validated_data) {
+
+            $forum_question->update([
+                'question' => $validated_data['question'],
+            ]);
+
+            if (isset($validated_data['mcq'])) {
+                foreach ($validated_data['mcq'] as $mcq) {
+
+                    if (!empty($mcq['id'])) {
+
+                        // Update existing MCQ
+                        $forum_question->mcqs()
+                            ->where('id', $mcq['id'])
+                            ->update([
+                                'option' => $mcq['option'],
+                                'is_correct' => $mcq['is_correct'],
+                            ]);
+                    } else {
+
+                        // Create new MCQ
+                        $forum_question->mcqs()->create([
+                            'option' => $mcq['option'],
+                            'is_correct' => $mcq['is_correct'],
+                        ]);
+                    }
+                }
+            }
+        });
 
         return response()->json([
             'message' => 'Question updated successfully',
-            'question' => $forum_question,
+            'question' => $forum_question->refresh()->load('mcqs'),
         ], 200);
     }
+
 
     /**
      * @OA\Get(
@@ -669,6 +762,12 @@ class ForumController extends Controller
      *                 description="The answer to the question.",
      *                 example="To improve your coding skills, practice daily and engage with community projects."
      *             ),
+     *              @OA\Property(
+     *                 property="mcq_id",
+     *                 type="integer",
+     *                 description="The mcq_id to the question.",
+     *                 example="1"
+     *             ),
      *         )
      *     ),
      *     @OA\Response(
@@ -721,7 +820,8 @@ class ForumController extends Controller
         // Validate the request input
         $validated = $request->validate([
             'question_id' => 'required|exists:forum_questions,id',
-            'answer' => 'required|string',
+            'mcq_id' => 'required_if:answer,null|exists:forum_question_mcqs,id',
+            'answer' => 'required_if:mcq_id,null|string',
         ]);
 
         // Get the authenticated user's ID
@@ -732,7 +832,8 @@ class ForumController extends Controller
             $answer = ForumAnswer::create([
                 'forum_question_id' => $validated['question_id'],
                 'user_id' => $userId,
-                'answer' => $validated['answer'],
+                'answer' => $validated['answer'] ?? null,
+                'forum_question_mcqs' => $validated['mcq_id'] ?? null,
             ]);
 
             // Return a success response
@@ -915,5 +1016,80 @@ class ForumController extends Controller
         }
         $answer->delete();
         return Response::apiSuccess('Answer deleted successfully');
+    }
+
+    /**
+     * @OA\Delete(
+     *     path="/student/deletemcq/{id}",
+     *     summary="Delete an MCQ option",
+     *     description="Deletes an MCQ option belonging to a question created by the authenticated student.",
+     *     operationId="deleteMcq",
+     *     tags={"Forum"},
+     *     security={{"bearerAuth": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="MCQ ID",
+     *         @OA\Schema(
+     *             type="integer",
+     *             example=1
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="MCQ deleted successfully",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(
+     *                 property="message",
+     *                 type="string",
+     *                 example="MCQ deleted successfully"
+     *             )
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=401,
+     *         description="Unauthorized - Authentication required",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="message", type="string", example="Unauthenticated.")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=403,
+     *         description="Forbidden - MCQ does not belong to the authenticated student",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="message", type="string", example="Unauthorized")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=404,
+     *         description="MCQ not found",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="message", type="string", example="No query results for model")
+     *         )
+     *     )
+     * )
+     */
+
+    public function deletemcq($id)
+    {
+        $mcq = ForumQuestionMcq::findOrFail($id);
+
+        if ($mcq->forum_question->user_id != Auth::id()) {
+            return Response::apiError('Unauthorized', null, 403);
+        }
+
+        $mcq->delete();
+
+        return Response::apiSuccess('MCQ deleted successfully');
     }
 }

@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Admin\Forum;
 use App\Http\Controllers\Controller;
 use App\Models\ForumAnswer;
 use App\Models\ForumQuestion;
+use App\Models\ForumQuestionMcq;
 use App\Traits\PaginatorTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Response;
 use Illuminate\Validation\Rule;
 
 class AdminForumQuestionController extends Controller
@@ -86,7 +88,8 @@ class AdminForumQuestionController extends Controller
                 },
                 'studentProfile' => function ($query) {
                     $query->select('id', 'name', 'email');
-                }
+                },
+                'mcqs',
             ])
             ->when($search, function ($query) use ($search) {
                 $query->where('question', 'like', '%' . $search . '%');
@@ -152,7 +155,8 @@ class AdminForumQuestionController extends Controller
             },
             'studentProfile' => function ($query) {
                 $query->select('id', 'name', 'email');
-            }
+            },
+            'mcqs',
         ])
             ->withCount(['answers', 'bookmarks'])
             ->findOrFail($id);
@@ -207,6 +211,9 @@ class AdminForumQuestionController extends Controller
                 'integer',
                 Rule::exists('exam_types', 'id'),
             ],
+            'mcqs' => 'nullable|array',
+            'mcqs.*.option' => 'required|string',
+            'mcqs.*.is_correct' => 'required|boolean',
         ]);
 
         $admin = Auth::guard('users')->user();
@@ -219,6 +226,15 @@ class AdminForumQuestionController extends Controller
             'created_by_admin' => true,
             'deleted' => 0,
         ]);
+        if ($request->has('mcq')) {
+            foreach ($request->mcq as $mcq) {
+                ForumQuestionMcq::create([
+                    'forum_question_id' => $question->id,
+                    'option' => $mcq['option'],
+                    'is_correct' => $mcq['is_correct'],
+                ]);
+            }
+        }
 
         return response()->json([
             'message' => 'Discussion topic created successfully.',
@@ -284,10 +300,25 @@ class AdminForumQuestionController extends Controller
                 'integer',
                 Rule::exists('exam_types', 'id'),
             ],
+            'mcqs' => 'nullable|array',
+            'mcqs.*.id' => 'nullable|integer',
+            'mcqs.*.option' => 'required|string',
+            'mcqs.*.is_correct' => 'required|boolean',
         ]);
 
         $question->update($validated);
-
+        if ($validated['mcqs']) {
+            foreach ($validated['mcqs'] as $mcq) {
+                ForumQuestionMcq::updateOrCreate(
+                    ['id' => $mcq['id']],
+                    [
+                        'forum_question_id' => $question->id,
+                        'option' => $mcq['option'],
+                        'is_correct' => $mcq['is_correct'],
+                    ]
+                );
+            }
+        }
         return response()->json([
             'message' => 'Discussion topic updated successfully.',
             'data' => $question->load('examType'),
@@ -388,7 +419,7 @@ class AdminForumQuestionController extends Controller
         $per_page = $request->per_page ?? 10;
         $search = $request->search ?? '';
         $answer = ForumAnswer::where('forum_question_id', $id)
-            ->with(['studentProfile' => fn($query) => $query->select('id', 'name', 'email')])
+            ->with(['studentProfile' => fn($query) => $query->select('id', 'name', 'email'), 'forum_question_mcqs'])
             ->when($search, function ($query) use ($search) {
                 $query->where('answer', 'like', '%' . $search . '%');
             })
@@ -399,5 +430,77 @@ class AdminForumQuestionController extends Controller
             'message' => 'Discussion engagement fetched successfully.',
             'data' => $data,
         ]);
+    }
+    /**
+     * @OA\Delete(
+     *     path="/admin/deletemcq/{id}",
+     *     summary="Delete an MCQ option",
+     *     description="Allows an authenticated admin to delete an MCQ option belonging to a question created by that admin.",
+     *     operationId="adminDeleteMcq",
+     *     tags={"Admin Forum Questions"},
+     *     security={{"bearerAuth": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="MCQ ID",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="MCQ deleted successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(
+     *                 property="message",
+     *                 type="string",
+     *                 example="MCQ deleted successfully"
+     *             )
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=401,
+     *         description="Unauthenticated",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Unauthenticated.")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=403,
+     *         description="Admin is not authorized to delete this MCQ",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Unauthorized")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=404,
+     *         description="MCQ not found",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Not Found")
+     *         )
+     *     )
+     * )
+     */
+    public function deletemcq($id)
+    {
+        $admin = Auth::guard('api')->user();
+
+        $mcq = ForumQuestionMcq::with('forum_question')->findOrFail($id);
+
+        if (
+            !$mcq->forum_question ||
+            $mcq->forum_question->created_by_admin != 1 ||
+            $mcq->forum_question->admin_id != $admin->id
+        ) {
+            return Response::apiError('Unauthorized', null, 403);
+        }
+
+        $mcq->delete();
+
+        return Response::apiSuccess('MCQ deleted successfully');
     }
 }

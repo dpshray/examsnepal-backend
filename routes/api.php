@@ -119,7 +119,7 @@ Route::middleware(['auth:api', 'verified', CheckTokenVersionMiddleware::class])-
     Route::get('/student/questions/{subStream}', [ForumController::class, 'fetchQuestionsBySubstream']);
     Route::delete('/student/questions/{id}', [ForumController::class, 'deleteTheirQuestionCreated']);
     Route::get('/forum-question-view-increment/{id}', [ForumController::class, 'incrementForumQuestionView']);
-
+    Route::delete('/student/deletemcq/{id}', [ForumController::class, 'deletemcq']);
     Route::post('/student/answers', [ForumController::class, 'addAnswer']);
 
 
@@ -221,6 +221,7 @@ Route::middleware(['auth:users', 'role:admin'])->group(function () {
         Route::put('/admin/forum/questions/{id}', 'update');
         Route::delete('/admin/forum/questions/{id}', 'destroy');
         Route::get('/admin/forum/questions/{id}/engagement', 'engagement');
+        Route::delete('/admin/deletemcq/{id}', 'deletemcq');
     });
     Route::get('/admin/dashboard/summary', [AdminDashboardController::class, 'summary']);
     Route::get('/admin/doubts/stats', [AdminDashboardController::class, 'doubtStats']);

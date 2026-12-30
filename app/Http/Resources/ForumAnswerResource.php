@@ -18,12 +18,12 @@ class ForumAnswerResource extends JsonResource
         return [
             "id" => $this->id,
             "forum_question_id" => $this->forum_question_id,
+            "forum_question_mcqs" => $this->forum_question_mcqs,
             "user_id" => $this->user_id,
             "answer" => $this->answer,
             "created_at" => $this->created_at,
             "updated_at" => $this->updated_at,
             'student_profile' => $this->whenLoaded('studentProfile', fn() => new StudentResource($this->studentProfile))
         ];
-
     }
 }
