@@ -9,6 +9,7 @@ use App\Models\ForumQuestionMcq;
 use App\Traits\PaginatorTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Validation\Rule;
 
@@ -300,28 +301,38 @@ class AdminForumQuestionController extends Controller
                 'integer',
                 Rule::exists('exam_types', 'id'),
             ],
-            'mcqs' => 'nullable|array',
-            'mcqs.*.id' => 'nullable|integer',
-            'mcqs.*.option' => 'required|string',
-            'mcqs.*.is_correct' => 'required|boolean',
+            'mcq' => 'sometimes|nullable|array',
+            'mcq.*.id' => 'nullable|integer',
+            'mcq.*.option' => 'required|string',
+            'mcq.*.is_correct' => 'required|boolean',
         ]);
 
-        $question->update($validated);
-        if ($validated['mcqs']) {
-            foreach ($validated['mcqs'] as $mcq) {
-                ForumQuestionMcq::updateOrCreate(
-                    ['id' => $mcq['id']],
-                    [
+        DB::transaction(function () use ($question, $validated) {
+
+            $question->update(collect($validated)->except('mcq')->toArray());
+
+            foreach ($validated['mcq'] ?? [] as $mcq) {
+
+                if (!empty($mcq['id'])) {
+                    ForumQuestionMcq::where('forum_question_id', $question->id)
+                        ->where('id', $mcq['id'])
+                        ->update([
+                            'option' => $mcq['option'],
+                            'is_correct' => $mcq['is_correct'],
+                        ]);
+                } else {
+                    ForumQuestionMcq::create([
                         'forum_question_id' => $question->id,
                         'option' => $mcq['option'],
                         'is_correct' => $mcq['is_correct'],
-                    ]
-                );
+                    ]);
+                }
             }
-        }
+        });
+
         return response()->json([
             'message' => 'Discussion topic updated successfully.',
-            'data' => $question->load('examType'),
+            'data' => $question->fresh()->load('examType', 'mcqs'),
         ]);
     }
 
@@ -487,18 +498,7 @@ class AdminForumQuestionController extends Controller
      */
     public function deletemcq($id)
     {
-        $admin = Auth::guard('api')->user();
-
         $mcq = ForumQuestionMcq::with('forum_question')->findOrFail($id);
-
-        if (
-            !$mcq->forum_question ||
-            $mcq->forum_question->created_by_admin != 1 ||
-            $mcq->forum_question->admin_id != $admin->id
-        ) {
-            return Response::apiError('Unauthorized', null, 403);
-        }
-
         $mcq->delete();
 
         return Response::apiSuccess('MCQ deleted successfully');
