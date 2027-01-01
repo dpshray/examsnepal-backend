@@ -18,7 +18,7 @@ class ForumAnswerResource extends JsonResource
         return [
             "id" => $this->id,
             "forum_question_id" => $this->forum_question_id,
-            "forum_question_mcqs" => $this->forum_question_mcqs,
+            "forum_question_mcqs" => (string)$this->forum_question_mcqs,
             "user_id" => $this->user_id,
             "answer" => $this->answer,
             "created_at" => $this->created_at,
